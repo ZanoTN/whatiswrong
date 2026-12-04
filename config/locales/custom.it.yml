@@ -47,6 +47,7 @@ it:
         other: "minimo %{count} caratteri"
     navbar:
       user_menu: "Menu utente"
+      toggle_menu: "Apri o chiudi il menu"
       signed_in_as_html: "Accesso come <strong>%{username}</strong>"
       profile: "Profilo"
       feedback: "Feedback"

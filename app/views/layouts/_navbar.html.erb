@@ -1,53 +1,66 @@
-<aside class="sidebar">
-  <%= link_to root_path, class: "brand" do %>
-    <img src="/icon.png" alt="" width="24" height="24">
-    WhatIsWrong
-  <% end %>
-
-  <%= link_to messages_path, class: "nav-link", aria: { current: (current_controller_in_url?("messages") ? "page" : nil) } do %>
-    <%= icon(:messages) %>
-    <%= Message.model_name.human(count: 2) %>
-    <% if (unread = Message.where(readed_at: nil).count).positive? %>
-      <span class="badge" title="<%= t("custom.dashboard.unread") %>"><%= unread %></span>
+<% unread = Message.where(readed_at: nil).count %>
+<aside class="sidebar" data-controller="navbar" data-navbar-open-class="is-open" data-action="keydown.esc->navbar#close">
+  <div class="sidebar-top">
+    <%= link_to root_path, class: "brand" do %>
+      <img src="/icon.png" alt="" width="24" height="24">
+      WhatIsWrong
     <% end %>
-  <% end %>
 
-  <%= link_to apps_path, class: "nav-link", aria: { current: (current_controller_in_url?("apps") ? "page" : nil) } do %>
-    <%= icon(:apps) %>
-    <%= App.model_name.human(count: 2) %>
-  <% end %>
+    <%# Mobile only: shows/hides the menu below %>
+    <button type="button" class="nav-toggle" aria-controls="sidebar-menu" aria-expanded="false"
+            aria-label="<%= t("custom.navbar.toggle_menu") %>"
+            data-navbar-target="toggle" data-action="navbar#toggle">
+      <% if unread.positive? %><span class="badge"><%= unread %></span><% end %>
+      <%= icon(:menu, size: 20) %>
+    </button>
+  </div>
 
-  <%= link_to notifications_path, class: "nav-link", aria: { current: (current_controller_in_url?("notifications") ? "page" : nil) } do %>
-    <%= icon(:bell) %>
-    <%= Notification.model_name.human(count: 2) %>
-  <% end %>
+  <div class="sidebar-menu" id="sidebar-menu">
+    <%= link_to messages_path, class: "nav-link", aria: { current: (current_controller_in_url?("messages") ? "page" : nil) } do %>
+      <%= icon(:messages) %>
+      <%= Message.model_name.human(count: 2) %>
+      <% if unread.positive? %>
+        <span class="badge" title="<%= t("custom.dashboard.unread") %>"><%= unread %></span>
+      <% end %>
+    <% end %>
 
-  <%# User menu: native <details>, opens upwards %>
-  <details class="user-menu">
-    <summary class="nav-link" aria-label="<%= t("custom.navbar.user_menu") %>">
-      <span class="avatar"><%= Current.user.username.first %></span>
-      <span class="user-name"><%= Current.user.username %></span>
-      <%= icon(:chevron_up, size: 16) %>
-    </summary>
-    <div class="dropdown">
-      <p class="dropdown-label"><%= t("custom.navbar.signed_in_as_html", username: Current.user.username) %></p>
-      <%= link_to settings_path, class: "nav-link", aria: { current: (current_controller_in_url?("settings") ? "page" : nil) } do %>
-        <%= icon(:settings, size: 16) %>
-        <%= Setting.model_name.human(count: :many) %>
-      <% end %>
-      <%= link_to api_docs_path, class: "nav-link" do %>
-        <%= icon(:terminal, size: 16) %>
-        <%= t("custom.navbar.api_documentation") %>
-      <% end %>
-      <%= link_to "https://github.com/ZanoTN/whatiswrong", class: "nav-link", target: "_blank", rel: "noopener" do %>
-        <%= icon(:external, size: 16) %>
-        <%= t("custom.navbar.feedback") %>
-      <% end %>
-      <hr>
-      <%= link_to confirm_logout_path, class: "nav-link text-error", data: { turbo_frame: "confirm_modal" } do %>
-        <%= icon(:logout, size: 16) %>
-        <%= t("custom.navbar.logout") %>
-      <% end %>
-    </div>
-  </details>
+    <%= link_to apps_path, class: "nav-link", aria: { current: (current_controller_in_url?("apps") ? "page" : nil) } do %>
+      <%= icon(:apps) %>
+      <%= App.model_name.human(count: 2) %>
+    <% end %>
+
+    <%= link_to notifications_path, class: "nav-link", aria: { current: (current_controller_in_url?("notifications") ? "page" : nil) } do %>
+      <%= icon(:bell) %>
+      <%= Notification.model_name.human(count: 2) %>
+    <% end %>
+
+    <%# User menu: native <details>, opens upwards (inline on mobile) %>
+    <details class="user-menu">
+      <summary class="nav-link" aria-label="<%= t("custom.navbar.user_menu") %>">
+        <span class="avatar"><%= Current.user.username.first %></span>
+        <span class="user-name"><%= Current.user.username %></span>
+        <%= icon(:chevron_up, size: 16) %>
+      </summary>
+      <div class="dropdown">
+        <p class="dropdown-label"><%= t("custom.navbar.signed_in_as_html", username: Current.user.username) %></p>
+        <%= link_to settings_path, class: "nav-link", aria: { current: (current_controller_in_url?("settings") ? "page" : nil) } do %>
+          <%= icon(:settings, size: 16) %>
+          <%= Setting.model_name.human(count: :many) %>
+        <% end %>
+        <%= link_to api_docs_path, class: "nav-link" do %>
+          <%= icon(:terminal, size: 16) %>
+          <%= t("custom.navbar.api_documentation") %>
+        <% end %>
+        <%= link_to "https://github.com/ZanoTN/whatiswrong", class: "nav-link", target: "_blank", rel: "noopener" do %>
+          <%= icon(:external, size: 16) %>
+          <%= t("custom.navbar.feedback") %>
+        <% end %>
+        <hr>
+        <%= link_to confirm_logout_path, class: "nav-link text-error", data: { turbo_frame: "confirm_modal" } do %>
+          <%= icon(:logout, size: 16) %>
+          <%= t("custom.navbar.logout") %>
+        <% end %>
+      </div>
+    </details>
+  </div>
 </aside>

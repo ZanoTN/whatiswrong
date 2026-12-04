@@ -47,6 +47,7 @@ en:
         other: "%{count} characters minimum"
     navbar:
       user_menu: "User menu"
+      toggle_menu: "Open or close the menu"
       signed_in_as_html: "Signed in as <strong>%{username}</strong>"
       profile: "Profile"
       feedback: "Feedback"

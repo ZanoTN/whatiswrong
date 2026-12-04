@@ -27,6 +27,7 @@ Theme: `data-theme="light|dark"` on `<html>` (from the saved setting). Dark valu
 
 - `layouts/application`: sidebar (`layouts/_navbar`) + `main.page`. Logged-out pages (login, registration) use `main.auth`.
 - Sidebar: brand (links to the dashboard), Messages, Applications, Notifications; user menu at the bottom is a native `<details class="user-menu">` with a `.dropdown` (settings, API docs, feedback, logout).
+- Mobile (< 768px): the sidebar becomes a sticky top bar with the brand and a `.nav-toggle` button (`navbar` Stimulus controller, unread badge included); the button shows `.sidebar-menu` stacked below, with the user menu opening inline. New nav links go inside `.sidebar-menu`.
 - Every page starts with the breadcrumb and the page header:
 
 ```erb
@@ -76,7 +77,7 @@ Filters apply immediately (`auto-submit` controller) and reload only the frame; 
 </section>
 ```
 
-Table cells: `.grow` (takes the free width, truncates), `.shrink` (fits content), `.right`, `.center`, `.hide-mobile`. Unread rows: `tr.unread`.
+Table cells: `.grow` (takes the free width, truncates), `.shrink` (fits content), `.right`, `.center`, `.hide-mobile`. Every table goes inside `.table-wrap`, dashboard ones included. Unread rows: `tr.unread`.
 
 ## Forms
 

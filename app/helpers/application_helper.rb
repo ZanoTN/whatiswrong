@@ -9,7 +9,8 @@ module ApplicationHelper
     logout: '<path d="M15 12H4M8 8l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     chevron_up: '<path d="M7 15l5-5 5 5"/>',
-    search: '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>'
+    search: '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
   }.freeze
 
   def icon(name, size: 18)

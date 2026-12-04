@@ -52,7 +52,7 @@
     <% if @top_errors.empty? %>
       <p class="card-empty"><%= t("custom.dashboard.no_errors") %></p>
     <% else %>
-      <table class="table">
+      <div class="table-wrap"><table class="table">
         <tbody>
           <% @top_errors.each do |error| %>
             <tr>
@@ -70,7 +70,7 @@
             </tr>
           <% end %>
         </tbody>
-      </table>
+      </table></div>
     <% end %>
   </section>
 
@@ -79,7 +79,7 @@
     <% if @top_apps.empty? %>
       <p class="card-empty"><%= t("custom.dashboard.no_messages") %></p>
     <% else %>
-      <table class="table">
+      <div class="table-wrap"><table class="table">
         <tbody>
           <% @top_apps.each do |app| %>
             <tr>
@@ -97,7 +97,7 @@
             </tr>
           <% end %>
         </tbody>
-      </table>
+      </table></div>
     <% end %>
   </section>
 </div>

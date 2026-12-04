@@ -116,6 +116,10 @@ turbo-frame { display: block; }
 .sidebar { flex: 0 0 var(--sidebar-w); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 2px; padding: var(--space) 8px; background: var(--sidebar-bg); color: var(--sidebar-text); border-right: 1px solid var(--sidebar-border); }
 .brand { display: flex; align-items: center; gap: 8px; padding: 4px 8px 14px; color: inherit; font-weight: 700; font-size: 1.08em; }
 .brand:hover { text-decoration: none; }
+.sidebar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sidebar-menu { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.nav-toggle { display: none; align-items: center; gap: 6px; height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius); background: none; color: var(--sidebar-muted); font: inherit; cursor: pointer; }
+.nav-toggle:hover { background: var(--sidebar-active); color: var(--sidebar-text); }
 .nav-link { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 0 8px; border: 0; border-radius: var(--radius); background: none; color: var(--sidebar-muted); font: inherit; text-align: left; cursor: pointer; list-style: none; }
 .nav-link::-webkit-details-marker { display: none; }
 .nav-link:hover, .nav-link[aria-current="page"] { background: var(--sidebar-active); color: var(--sidebar-text); text-decoration: none; }
@@ -136,12 +140,20 @@ turbo-frame { display: block; }
 
 @media (max-width: 767px) {
   .shell { flex-direction: column; }
-  .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--sidebar-border); }
-  .brand { padding: 4px 8px; margin-right: auto; }
-  .sidebar .nav-link { width: auto; }
+  .sidebar { position: sticky; top: 0; z-index: 30; height: auto; flex-basis: auto; padding: 6px 8px; border-right: 0; border-bottom: 1px solid var(--sidebar-border); }
+  .brand { padding: 4px 8px; }
+  .nav-toggle { display: inline-flex; }
+  .sidebar-menu { display: none; padding: 6px 0 2px; border-top: 1px solid var(--sidebar-border); margin-top: 6px; }
+  .sidebar.is-open .sidebar-menu { display: flex; }
+  .sidebar.is-open .nav-toggle { background: var(--sidebar-active); color: var(--sidebar-text); }
   .user-menu { margin-top: 0; }
-  .user-menu .dropdown { top: 100%; bottom: auto; left: auto; width: 220px; margin: 4px 0 0; }
-  .user-name { display: none; }
+  .user-menu > .nav-link .icon:last-child { transform: rotate(180deg); }
+  .user-menu[open] > .nav-link .icon:last-child { transform: none; }
+  .user-menu .dropdown { position: static; margin: 2px 0 0; padding: 0 0 0 16px; background: none; border: 0; box-shadow: none; }
+  .user-menu .dropdown .nav-link { color: var(--sidebar-muted); }
+  .user-menu .dropdown .nav-link:hover, .user-menu .dropdown .nav-link[aria-current="page"] { background: var(--sidebar-active); color: var(--sidebar-text); }
+  .user-menu .dropdown .nav-link.text-error { color: var(--color-error); }
+  .user-menu .dropdown-label { color: var(--sidebar-muted); }
   .page { padding: var(--space); }
 }
 
@@ -256,7 +268,7 @@ a.badge:hover { text-decoration: none; filter: brightness(.95); }
 .dot { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--accent); }
 
 /* Pagination (Kaminari) */
-.pagination { display: flex; gap: 4px; align-items: center; }
+.pagination { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .pagination .current { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 /* Definition list */
@@ -277,8 +289,9 @@ a.badge:hover { text-decoration: none; filter: brightness(.95); }
 /* Modal: short forms and confirmations only */
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--space) var(--space); }
 .modal-backdrop { position: absolute; inset: 0; background: var(--backdrop); }
-.modal > .card { position: relative; width: min(480px, 100%); max-height: 80vh; overflow: auto; box-shadow: var(--shadow); }
+.modal > .card { position: relative; width: min(480px, 100%); max-height: min(80vh, 100%); overflow: auto; box-shadow: var(--shadow); }
 .modal.small > .card { width: min(400px, 100%); }
+@media (max-width: 767px), (max-height: 600px) { .modal { padding-top: var(--space); } }
 .modal .card-footer > :first-child { margin-right: auto; }
 
 /* 5. Pages ----------------------------------------------------------------- */
