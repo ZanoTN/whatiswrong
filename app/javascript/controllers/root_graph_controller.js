@@ -13,6 +13,19 @@ export default class extends Controller {
   }
 
   connect() {
+    // A morph refresh (auto-refresh controller) would wipe the chart's DOM:
+    // keep the element and take only the new data from the server.
+    this.beforeMorph = (event) => {
+      if (event.target !== this.element) return
+
+      event.preventDefault()
+      const data = event.detail.newElement.getAttribute("data-root-graph-data-value")
+      if (data !== this.element.getAttribute("data-root-graph-data-value")) {
+        this.element.setAttribute("data-root-graph-data-value", data)
+      }
+    }
+    this.element.addEventListener("turbo:before-morph-element", this.beforeMorph)
+
     if (!window.ApexCharts) return
 
     this.chart = new ApexCharts(this.element, this.options())
@@ -20,7 +33,13 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener("turbo:before-morph-element", this.beforeMorph)
     this.chart?.destroy()
+    this.chart = null
+  }
+
+  dataValueChanged() {
+    this.chart?.updateOptions(this.options())
   }
 
   options() {

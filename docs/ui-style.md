@@ -62,6 +62,7 @@ Other parts: `.card-toolbar` (filters bar), `.card-empty` (empty state), `.card.
 
 Card with filters in a `.card-toolbar` form, then the Turbo Frame with header (count + list actions), table and pagination in the footer.
 Filters apply immediately (`auto-submit` controller) and reload only the frame; links inside the frame to other pages need `data-turbo-frame="_top"`.
+List pages and the dashboard start with `<% content_for :auto_refresh, "true" %>`: the page reloads silently every minute (Turbo morph refresh, scroll kept, `auto-refresh` controller), skipped while the tab is hidden, a modal or the mobile menu is open, or a text field has focus. Do not use it on edit pages or pages with client-side state; a controller that builds its own DOM (e.g. `root-graph`) must cancel `turbo:before-morph-element` and update itself.
 
 ```erb
 <section class="card">

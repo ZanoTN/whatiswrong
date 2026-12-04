@@ -16,6 +16,12 @@
 
     <%= yield :head %>
 
+    <%# Pages with content_for :auto_refresh reload silently every minute (auto-refresh controller) %>
+    <% if content_for?(:auto_refresh) %>
+      <%= turbo_refresh_method_tag :morph %>
+      <%= turbo_refresh_scroll_tag :preserve %>
+    <% end %>
+
     <link rel="icon" href="/icon.png" type="image/png">
 
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
@@ -30,7 +36,7 @@
         <%= render "layouts/navbar" %>
 
         <div class="main">
-          <main class="page <%= content_for(:page_class) %>">
+          <main class="page <%= content_for(:page_class) %>" <%= tag.attributes(data: { controller: ("auto-refresh" if content_for?(:auto_refresh)) }) %>>
             <%= render "layouts/flash" %>
             <%= yield %>
           </main>

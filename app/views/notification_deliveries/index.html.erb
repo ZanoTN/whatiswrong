@@ -1,3 +1,4 @@
+<% content_for :auto_refresh, "true" %>
 <%= render "layouts/breadcrumb", items: [ [ Notification.model_name.human(count: :many), notifications_path ], t("custom.notification_delivery.history") ] %>
 
 <div class="page-header">
