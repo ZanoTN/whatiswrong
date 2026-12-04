@@ -147,6 +147,8 @@ it:
         other: "%{count} invii"
     notification:
       new_notification: "Nuova Notifica"
+      send_test: "Invia test"
+      test_message: "Notifica di test di WhatIsWrong: se la leggi, la notifica funziona."
       edit_notification: "Modifica Notifica: %{notification_title}"
       manage_notification_services: "Gestisci Sistemi di Notifica"
       confirm_delete_notification: "Sei sicuro di voler eliminare questa notifica? Questa azione non può essere annullata."
@@ -182,3 +184,5 @@ it:
         notification_created: "Notifica creata con successo."
         notification_updated: "Notifica aggiornata con successo."
         notification_deleted: "Notifica eliminata con successo."
+        test_sent: 'Notifica di test inviata tramite "%{notification_title}".'
+        test_failed: "Notifica di test non inviata: %{error}"

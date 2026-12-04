@@ -52,7 +52,9 @@
                 <td class="shrink nowrap muted hide-mobile">
                   <%= notification.all_apps? ? Notification.human_attribute_name(:all_apps) : t("custom.notification.apps_count", count: notification.app_notifications.size) %>
                 </td>
-                <td class="shrink right">
+                <td class="shrink right nowrap">
+                  <%= button_to t("custom.notification.send_test"), send_test_notification_path(notification),
+                                class: "btn sm", form: { data: { turbo_frame: "_top" } } %>
                   <%= link_to t("general.edit"), edit_notification_path(notification), class: "btn sm", data: { turbo_frame: "modal" } %>
                 </td>
               </tr>

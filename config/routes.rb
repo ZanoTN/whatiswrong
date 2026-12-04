@@ -50,6 +50,7 @@ Rails.application.routes.draw do
   resources :notifications, only: [ :index, :edit, :update, :new, :create, :destroy ] do
     member do
       get "confirm_delete"
+      post "send_test"
     end
   end
 

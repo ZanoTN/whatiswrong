@@ -1,5 +1,5 @@
 class NotificationsController < ApplicationController
-  before_action :set_notification, only: [ :edit, :update, :destroy, :confirm_delete ]
+  before_action :set_notification, only: [ :edit, :update, :destroy, :confirm_delete, :send_test ]
 
   def index
     @search = Notification.ransack(params.fetch(:q, {}).permit(:name_i_cont, :s))
@@ -40,6 +40,14 @@ class NotificationsController < ApplicationController
   def destroy
     @notification.destroy
     redirect_to notifications_path, notice: t("custom.notification.message.notification_deleted")
+  end
+
+  def send_test
+    if (error = @notification.send_test_message)
+      redirect_to notifications_path, alert: t("custom.notification.message.test_failed", error: error)
+    else
+      redirect_to notifications_path, notice: t("custom.notification.message.test_sent", notification_title: @notification.name)
+    end
   end
 
   private

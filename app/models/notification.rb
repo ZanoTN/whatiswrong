@@ -104,16 +104,7 @@ class Notification < ApplicationRecord
 
     delivery = deliveries.build(message: message, notification_name: name, service: service, repeat_count: repeat_count)
     begin
-      case service
-      when "telegram"
-        NotificationsService::Telegram.send_message(self, message, repeat_count: repeat_count)
-      when "discord"
-        NotificationsService::Discord.send_message(self, message, repeat_count: repeat_count)
-      when "email"
-        NotificationsService::Email.send_message(self, message, repeat_count: repeat_count)
-      else
-        raise "Unsupported notification service: #{service}"
-      end
+      deliver(message, repeat_count: repeat_count)
       delivery.update!(status: :sent)
     rescue => e
       delivery.update!(status: :failed, error: filter_secrets(e.message).truncate(2000))
@@ -121,7 +112,36 @@ class Notification < ApplicationRecord
     end
   end
 
+  # Sends a sample message to check the configuration, even when the notification is inactive or
+  # the info level is off; it is not recorded in the delivery log.
+  # Returns nil when sent, otherwise the error (with the credentials hidden).
+  def send_test_message
+    deliver(test_message)
+    nil
+  rescue => e
+    filter_secrets(e.message).truncate(500)
+  end
+
   private
+
+  def deliver(message, repeat_count: 0)
+    case service
+    when "telegram"
+      NotificationsService::Telegram.send_message(self, message, repeat_count: repeat_count)
+    when "discord"
+      NotificationsService::Discord.send_message(self, message, repeat_count: repeat_count)
+    when "email"
+      NotificationsService::Email.send_message(self, message, repeat_count: repeat_count)
+    else
+      raise "Unsupported notification service: #{service}"
+    end
+  end
+
+  # Unsaved message: the services link it to the home page (see NotificationsService::Base.get_message_url)
+  def test_message
+    text = I18n.with_locale(Setting.current.language) { I18n.t("custom.notification.test_message") }
+    Message.new(app: App.new(name: "WhatIsWrong"), level: "info", message: text, occurred_at: Time.current)
+  end
 
   SECRET_KEYS = %w[ bot_token webhook_url smtp_password ].freeze
 

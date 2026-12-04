@@ -147,6 +147,8 @@ en:
         other: "%{count} deliveries"
     notification:
       new_notification: "New Notification"
+      send_test: "Send test"
+      test_message: "WhatIsWrong test notification: if you can read this, the notification works."
       edit_notification: "Edit Notification: %{notification_title}"
       manage_notification_services: "Manage Notification Services"
       confirm_delete_notification: "Are you sure you want to delete this notification? This action cannot be undone."
@@ -182,3 +184,5 @@ en:
         notification_created: "Notification created successfully."
         notification_updated: "Notification updated successfully."
         notification_deleted: "Notification deleted successfully."
+        test_sent: 'Test notification sent through "%{notification_title}".'
+        test_failed: "Test notification not sent: %{error}"

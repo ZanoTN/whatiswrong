@@ -12,7 +12,8 @@ module NotificationsService
       end
     end
 
-    # Absolute link to the message page, built from APP_HOST (config.default_host).
+    # Absolute link to the message page, built from APP_HOST (config.default_host); for an unsaved
+    # message (the test notification) the home page.
     # Without a scheme in APP_HOST, https is used when force_ssl is on, http otherwise.
     def self.get_message_url(message)
       host = Rails.application.config.default_host
@@ -25,13 +26,14 @@ module NotificationsService
       end
       uri = URI.parse(host)
 
-      Rails.application.routes.url_helpers.message_url(
-        message,
+      options = {
         protocol: uri.scheme,
         host: uri.host,
         port: (uri.port unless uri.port == uri.default_port),
         script_name: uri.path.chomp("/").presence
-      )
+      }
+      url_helpers = Rails.application.routes.url_helpers
+      message.persisted? ? url_helpers.message_url(message, **options) : url_helpers.root_url(**options)
     end
   end
 end

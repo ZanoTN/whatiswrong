@@ -42,4 +42,49 @@ class NotificationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
   end
+
+  test "send test delivers a sample message even when inactive, without logging it" do
+    notification = Notification.create!(name: "Telegram team", service: "telegram", chat_id: "1", bot_token: "token", active: false)
+
+    assert_no_difference [ "NotificationDelivery.count", "Message.count", "App.count" ] do
+      post send_test_notification_path(notification)
+    end
+
+    assert_redirected_to notifications_path
+    assert_equal I18n.t("custom.notification.message.test_sent", notification_title: "Telegram team"), flash[:notice]
+  end
+
+  test "send test shows why the message was not sent" do
+    notification = Notification.create!(name: "Discord", service: "discord", webhook_url: "https://example.test/hook")
+    default_host = Rails.application.config.default_host
+    Rails.application.config.default_host = nil
+    begin
+      post send_test_notification_path(notification)
+    ensure
+      Rails.application.config.default_host = default_host
+    end
+
+    assert_redirected_to notifications_path
+    assert_includes flash[:alert], "APP_HOST is not configured"
+  end
+
+  test "email test message is sent through the notification SMTP settings" do
+    notification = Notification.create!(name: "Mail", service: "email", smtp_host: "smtp.example.test", smtp_port: "587",
+                                        email_from: "wiw@example.test", email_to: "team@example.test")
+
+    assert_emails 1 do
+      post send_test_notification_path(notification)
+    end
+    mail = ActionMailer::Base.deliveries.last
+    assert_equal [ "team@example.test" ], mail.to
+    assert_includes mail.body.encoded, "http://example.com/"
+  end
+
+  test "index has a send test button for each notification" do
+    notification = Notification.create!(name: "Discord", service: "discord", webhook_url: "https://example.test/hook")
+
+    get notifications_path
+
+    assert_select "form[action=?][data-turbo-frame=_top] button", send_test_notification_path(notification)
+  end
 end
