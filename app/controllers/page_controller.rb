@@ -57,8 +57,8 @@ class PageController < ApplicationController
   # One GROUP BY query; buckets without messages are filled with zero.
   def timeline_counts(scope, period)
     bucket = period[:bucket]
-    counts = scope.group(Arel.sql("DATE_TRUNC('#{bucket}', occurred_at)"), :level).count
-                  .transform_keys { |time, level| [ time.to_i, level ] }
+    counts = scope.group(Arel.sql(bucket_sql(bucket)), :level).count
+                  .transform_keys { |time, level| [ cast_time(time).to_i, level ] }
     times = []
     time = @start_time
     while time <= Time.current
@@ -94,7 +94,22 @@ class PageController < ApplicationController
     names = App.where(id: rows.map(&:first)).pluck(:id, :name).to_h
 
     rows.map do |app_id, message, count, last_at|
-      { app_id: app_id, app_name: names[app_id], message: message, count: count, last_at: last_at }
+      { app_id: app_id, app_name: names[app_id], message: message, count: count, last_at: cast_time(last_at) }
     end
+  end
+
+  # Start of the hour/day of occurred_at, in SQL (PostgreSQL or SQLite)
+  def bucket_sql(bucket)
+    if Message.connection.adapter_name.match?(/sqlite/i)
+      format = bucket == :day ? "%Y-%m-%d 00:00:00" : "%Y-%m-%d %H:00:00"
+      "strftime('#{format}', occurred_at)"
+    else
+      "DATE_TRUNC('#{bucket}', occurred_at)"
+    end
+  end
+
+  # SQLite returns computed datetimes (strftime, MAX) as strings
+  def cast_time(value)
+    Message.type_for_attribute(:occurred_at).cast(value)
   end
 end

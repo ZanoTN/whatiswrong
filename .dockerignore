@@ -1,52 +1,56 @@
 # See https://docs.docker.com/engine/reference/builder/#dockerignore-file for more about ignoring files.
 
-# Ignore git directory.
+# Git
 /.git/
 /.gitignore
+/.github
 
-# Ignore bundler config.
+# Bundler config
 /.bundle
 
-# Ignore all environment files.
+# Environment and key files
 /.env*
-
-# Ignore all default key files.
 /config/master.key
 /config/credentials/*.key
 
-# Ignore all logfiles and tempfiles.
+# Logs, tempfiles, pidfiles (keep the directories)
 /log/*
 /tmp/*
 !/log/.keep
 !/tmp/.keep
-
-# Ignore pidfiles, but keep the directory.
 /tmp/pids/*
 !/tmp/pids/.keep
 
-# Ignore storage (uploaded files in development and any SQLite databases).
+# Storage (uploaded files in development and any SQLite databases)
 /storage/*
 !/storage/.keep
 /tmp/storage/*
 !/tmp/storage/.keep
 
-# Ignore assets.
+# Assets (built inside the image)
 /node_modules/
 /app/assets/builds/*
 !/app/assets/builds/.keep
 /public/assets
 
-# Ignore CI service files.
-/.github
-
-# Ignore Kamal files.
+# Kamal
 /config/deploy*.yml
 /.kamal
 
-# Ignore development files
+# Not needed in the production image
 /.devcontainer
+/.vscode
+/.claude
+/test
+/docs
+/script
+/coverage
+/CLAUDE.md
+/README.md
+/docker_compose_configs
+/install.sh
 
-# Ignore Docker-related files
+# Docker files
 /.dockerignore
 /Dockerfile*
 /docker-compose*.yml

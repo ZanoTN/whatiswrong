@@ -21,9 +21,15 @@ production:
   <<: *default
   # Must be >= Puma max threads (config/puma/production.rb)
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 6 } %>
+<% if ENV.fetch("DB_ADAPTER", "postgresql").start_with?("sqlite") %>
+  # Single file database, kept in the storage volume (/rails/storage)
+  adapter: sqlite3
+  database: <%= ENV.fetch("DB_PATH") { "storage/production.sqlite3" } %>
+<% else %>
   adapter: <%= ENV['DB_ADAPTER'] || 'postgresql' %>
   username: <%= ENV['DB_USERNAME'] %>
   password: <%= ENV['DB_PASSWORD'] %>
   database: <%= ENV['DB_NAME'] %>
   host: <%= ENV['DB_HOST'] %>
   port: <%= ENV['DB_PORT'] %>
+<% end %>

@@ -1,32 +1,82 @@
+# WhatIsWrong + PostgreSQL.
+# Optional settings (port, public address, passwords...): copy .env.example to .env next to this file.
+# Start: docker compose -f docker-compose.postgres.app-db.yml up -d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   web:
-    image: zanotn/whatiswrong:latest
+    image: zanotn/whatiswrong:${WHATISWRONG_VERSION:-latest}
     depends_on:
-      - db
-    ports:
-      - "8085:3000"
+      db:
+        condition: service_healthy
     environment:
-      APP_HOST: http://localhost:8085 # Public address of WhatIsWrong, used for the links in notifications
+      APP_HOST: ${APP_HOST:-http://localhost:8085} # Public address of WhatIsWrong, used for the links in notifications
       DB_ADAPTER: postgresql
       DB_HOST: db
       DB_PORT: 5432
-      DB_NAME: whatiswrong_production
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_NAME: ${DB_NAME:-whatiswrong_production}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "${APP_PORT:-8085}:3000"
     volumes:
       - secrets:/rails/secrets
+    # Auto update: uncomment together with the watchtower service below
+    # labels:
+    #   - com.centurylinklabs.watchtower.enable=true
     restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
 
   db:
-    image: postgres
+    # Keep the major version pinned: a new PostgreSQL major cannot read the old data directory,
+    # so with Watchtower only minor updates are applied. Upgrade majors by hand (dump and restore).
+    image: postgres:${POSTGRES_VERSION:-18}
     container_name: whatiswrong_db
     volumes:
       - postgres_data:/var/lib/postgresql
     environment:
-      POSTGRES_DB: whatiswrong_production
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ${DB_NAME:-whatiswrong_production}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    shm_size: 128mb
+    # Auto update: uncomment together with the watchtower service below
+    # labels:
+    #   - com.centurylinklabs.watchtower.enable=true
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Auto update (optional): uncomment this service and the "labels" above.
+  # Every night at 23:00 it updates only the containers with the watchtower label
+  # (keep WHATISWRONG_VERSION unset, so the image follows "latest").
+  # watchtower:
+  #   image: nickfedor/watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   environment:
+  #     WATCHTOWER_CLEANUP: "true"
+  #     WATCHTOWER_SCHEDULE: "0 0 23 * * *"
+  #     WATCHTOWER_LABEL_ENABLE: "true"
+  #     TZ: ${TZ:-UTC}
+  #   labels:
+  #     - com.centurylinklabs.watchtower.enable=true
+  #   restart: unless-stopped
+  #   logging: *logging
 
 volumes:
   postgres_data:
