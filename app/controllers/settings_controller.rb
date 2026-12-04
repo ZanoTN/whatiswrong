@@ -1,4 +1,4 @@
-# Single settings page: account (password), preferences and notification services.
+# Single settings page: account (password) and preferences.
 class SettingsController < ApplicationController
   before_action :load_page
 
@@ -42,7 +42,6 @@ class SettingsController < ApplicationController
   def load_page
     @settings = Setting.current
     @user = Current.user
-    @notifications = Notification.order(active: :desc, name: :asc)
   end
 
   def settings_params

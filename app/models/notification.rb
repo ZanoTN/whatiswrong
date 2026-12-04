@@ -4,7 +4,11 @@
 #
 #  id            :bigint           not null, primary key
 #  active        :boolean          default(TRUE), not null
+#  all_apps      :boolean          default(FALSE), not null
 #  configuration :jsonb            not null
+#  level_error   :boolean          default(TRUE), not null
+#  level_info    :boolean          default(FALSE), not null
+#  level_warning :boolean          default(FALSE), not null
 #  name          :string           not null
 #  service       :string           not null
 #  created_at    :datetime         not null
@@ -14,26 +18,100 @@ class Notification < ApplicationRecord
   store_accessor :configuration,
     :chat_id,
     :bot_token,
-    :webhook_url
+    :webhook_url,
+    :smtp_host,
+    :smtp_port,
+    :smtp_username,
+    :smtp_password,
+    :smtp_security,
+    :email_from,
+    :email_to
+
+  LEVELS = %w[ error warning info ].freeze
+  SMTP_SECURITIES = %w[ starttls ssl none ].freeze
 
   has_many :app_notifications, dependent: :destroy
+  has_many :apps, through: :app_notifications
 
   validates :service, presence: true
   validates :name, presence: true, uniqueness: true, length: { minimum: 3, maximum: 50 }
   validate :validate_configuration
+  validate :validate_levels
 
   enum :service, {
     telegram: "telegram",
-    discord: "discord"
+    discord: "discord",
+    email: "email"
   }
 
-  after_create do
-    App.find_each do |app|
-      AppNotification.create(app: app, notification: self)
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[ name service active ]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    []
+  end
+
+  scope :active, -> { where(active: true) }
+
+  # Notifications that receive the messages of the given app: the ones sent for
+  # every app plus the ones linked to it
+  def self.for_app(app)
+    where(all_apps: true).or(where(id: AppNotification.where(app: app).select(:notification_id)))
+  end
+
+  # Recipients of an email notification: email_to is a comma separated list
+  def email_recipients
+    email_to.to_s.split(/[,;\s]+/).compact_blank
+  end
+
+  # Delivery settings of an email notification, for ActionMailer
+  def smtp_settings
+    {
+      address: smtp_host,
+      port: smtp_port.to_i,
+      user_name: smtp_username.presence,
+      password: smtp_password.presence,
+      authentication: (smtp_username.present? ? :plain : nil),
+      enable_starttls_auto: smtp_security.blank? || smtp_security == "starttls",
+      tls: smtp_security == "ssl",
+      open_timeout: 10,
+      read_timeout: 10
+    }.compact
+  end
+
+  def level_enabled?(level)
+    LEVELS.include?(level.to_s) && public_send("level_#{level}")
+  end
+
+  def send_message(message)
+    unless active
+      Rails.logger.info("Notification ##{id} is inactive, skipping sending message")
+      return
+    end
+
+    unless level_enabled?(message.level)
+      Rails.logger.info("Notification ##{id} is not configured to send #{message.level} messages, skipping")
+      return
+    end
+
+    case service
+    when "telegram"
+      NotificationsService::Telegram.send_message(self, message)
+    when "discord"
+      NotificationsService::Discord.send_message(self, message)
+    when "email"
+      NotificationsService::Email.send_message(self, message)
+    else
+      raise "Unsupported notification service: #{service}"
     end
   end
 
   private
+
+  def validate_levels
+    errors.add(:base, :no_levels_selected) unless LEVELS.any? { |level| public_send("level_#{level}") }
+  end
 
   def validate_configuration
     send("validate_#{service}_configuration")
@@ -47,5 +125,15 @@ class Notification < ApplicationRecord
 
   def validate_discord_configuration
     validates_presence_of :webhook_url
+  end
+
+  def validate_email_configuration
+    validates_presence_of :smtp_host, :smtp_port, :email_from, :email_to
+    validates_numericality_of :smtp_port, only_integer: true, greater_than: 0, less_than: 65_536, allow_blank: true
+    validates_inclusion_of :smtp_security, in: SMTP_SECURITIES, allow_blank: true
+    validates_format_of :email_from, with: URI::MailTo::EMAIL_REGEXP, allow_blank: true
+    if email_recipients.any? { |address| !address.match?(URI::MailTo::EMAIL_REGEXP) }
+      errors.add(:email_to, :invalid)
+    end
   end
 end

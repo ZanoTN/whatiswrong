@@ -1,6 +1,12 @@
 class NotificationsController < ApplicationController
   before_action :set_notification, only: [ :edit, :update, :destroy, :confirm_delete ]
 
+  def index
+    @search = Notification.ransack(params.fetch(:q, {}).permit(:name_i_cont, :s))
+    @search.sorts = "name asc" if @search.sorts.empty?
+    @notifications = @search.result.includes(:app_notifications).page(params[:page]).per(20)
+  end
+
   def new
     @notification = Notification.new
     render "_modal"
@@ -9,7 +15,7 @@ class NotificationsController < ApplicationController
   def create
     @notification = Notification.new(notification_params)
     if @notification.save
-      redirect_to settings_path, notice: t("custom.notification.message.notification_created")
+      redirect_to notifications_path, notice: t("custom.notification.message.notification_created")
     else
       render "_modal", status: :unprocessable_entity
     end
@@ -21,7 +27,7 @@ class NotificationsController < ApplicationController
 
   def update
     if @notification.update(notification_params)
-      redirect_to settings_path, notice: t("custom.notification.message.notification_updated")
+      redirect_to notifications_path, notice: t("custom.notification.message.notification_updated")
     else
       render "_modal", status: :unprocessable_entity
     end
@@ -33,19 +39,20 @@ class NotificationsController < ApplicationController
 
   def destroy
     @notification.destroy
-    redirect_to settings_path, notice: t("custom.notification.message.notification_deleted")
+    redirect_to notifications_path, notice: t("custom.notification.message.notification_deleted")
   end
 
   private
 
   def notification_params
-    params.require(:notification).permit(:name, :service, :active, :chat_id, :bot_token, :webhook_url)
+    params.require(:notification).permit(:name, :service, :active, :all_apps, :level_error, :level_warning, :level_info, :chat_id, :bot_token, :webhook_url,
+                                         :smtp_host, :smtp_port, :smtp_username, :smtp_password, :smtp_security, :email_from, :email_to)
   end
 
   def set_notification
     @notification = Notification.find(params[:id])
     if @notification.nil?
-      redirect_to settings_path, alert: t("custom.notification.message.notification_not_found")
+      redirect_to notifications_path, alert: t("custom.notification.message.notification_not_found")
     end
   end
 end

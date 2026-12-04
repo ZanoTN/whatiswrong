@@ -1,0 +1,17 @@
+<%= @message.app.name %>
+<%= @message.level.upcase %>: <%= @message.message %>
+
+<%= Message.human_attribute_name(:occurred_at) %>: <%= ApplicationHelper.format_datetime(@message.occurred_at) %>
+<% if @url %>
+<%= t("custom.notification.email.view_message") %>: <%= @url %>
+<% end %>
+<% if @message.context.present? %>
+
+<%= Message.human_attribute_name(:context) %>:
+<%= ApplicationHelper.format_json(@message.context) %>
+<% end %>
+<% if @message.backtrace.present? %>
+
+<%= Message.human_attribute_name(:backtrace) %>:
+<%= @message.backtrace %>
+<% end %>

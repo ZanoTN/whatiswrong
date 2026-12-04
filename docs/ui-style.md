@@ -25,7 +25,7 @@ Theme: `data-theme="light|dark"` on `<html>` (from the saved setting). Dark valu
 ## Layout
 
 - `layouts/application`: sidebar (`layouts/_navbar`) + `main.page`. Logged-out pages (login, registration) use `main.auth`.
-- Sidebar: brand (links to the dashboard), Messages, Applications; user menu at the bottom is a native `<details class="user-menu">` with a `.dropdown` (settings, API docs, feedback, logout).
+- Sidebar: brand (links to the dashboard), Messages, Applications, Notifications; user menu at the bottom is a native `<details class="user-menu">` with a `.dropdown` (settings, API docs, feedback, logout).
 - Every page starts with the breadcrumb and the page header:
 
 ```erb
@@ -88,7 +88,7 @@ Each form in its own card with its save button in the footer. Irreversible actio
 </div>
 ```
 
-`.field` is max 420px wide; `.field.wide` fills the card. Checkbox: `<label class="check">`. Errors: `render "layouts/form_errors", model:`.
+`.field` is max 420px wide; `.field.wide` fills the card. Checkbox: `<label class="check">`; a group of checkboxes: `<fieldset class="field">` with a `<legend>` and the checks inside `.checks`. Errors: `render "layouts/form_errors", model:`.
 Radio groups shown as buttons (and period links): `.segmented`.
 
 ## Buttons and badges

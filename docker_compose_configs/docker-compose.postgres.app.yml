@@ -4,6 +4,7 @@ services:
     ports:
       - "8085:3000"
     environment:
+      APP_HOST: http://localhost:8085 # Public address of WhatIsWrong, used for the links in notifications
       DB_ADAPTER: postgresql
       DB_HOST: 192.168.1.1
       DB_PORT: 5432

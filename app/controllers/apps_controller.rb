@@ -13,12 +13,14 @@ class AppsController < ApplicationController
   end
 
   def edit
+    @notifications = Notification.order(:name)
   end
 
   def update
     if @app.update(app_params)
       redirect_to edit_app_path(@app), notice: t("custom.app.message.app_updated")
     else
+      @notifications = Notification.order(:name)
       render :edit, status: :unprocessable_entity
     end
   end
@@ -61,7 +63,7 @@ class AppsController < ApplicationController
   private
 
   def app_params
-    params.require(:app).permit(:name, app_notifications_attributes: [ :id, :level_info, :level_warning, :level_error ])
+    params.require(:app).permit(:name, notification_ids: [])
   end
 
   def set_app

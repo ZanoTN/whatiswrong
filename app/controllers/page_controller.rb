@@ -51,7 +51,7 @@ class PageController < ApplicationController
   end
 
   def series_labels
-    LEVELS.index_with { |level| t("activerecord.attributes.app_notification.level_#{level}") }
+    LEVELS.index_with { |level| t("activerecord.attributes.notification.level_#{level}") }
   end
 
   # One GROUP BY query; buckets without messages are filled with zero.

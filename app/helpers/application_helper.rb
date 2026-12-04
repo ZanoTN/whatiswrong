@@ -7,6 +7,7 @@ module ApplicationHelper
     terminal: '<path d="M4 4h16v16H4z"/><path d="M8 9l3 3-3 3M13 15h3"/>',
     external: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     logout: '<path d="M15 12H4M8 8l-4 4 4 4M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     chevron_up: '<path d="M7 15l5-5 5 5"/>',
     search: '<circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/>'
   }.freeze

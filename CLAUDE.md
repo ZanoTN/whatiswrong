@@ -49,7 +49,7 @@ Full guide with snippets: [`docs/ui-style.md`](docs/ui-style.md). Read it before
 Key rules:
 
 - CSS: custom only, no framework: `app/assets/stylesheets/application.css`. Change the look through the tokens (CSS variables) at its top; reuse the existing classes (`.card`, `.btn`, `.field`, `.input`, `.table`, `.badge`, `.segmented`) before adding new ones. Theme via `data-theme` on `<html>` (`light`/`dark`). No animations.
-- Layout: sidebar (Messages, Applications, user menu at the bottom). Every page starts with `layouts/breadcrumb` and a `.page-header`.
+- Layout: sidebar (Messages, Applications, Notifications, user menu at the bottom). Every page starts with `layouts/breadcrumb` and a `.page-header`.
 - Everything inside cards. List pages: filters in a `.card-toolbar`, then the list's Turbo Frame (header with count and actions, table, pagination in the footer); filters apply immediately (`auto-submit` controller) and reload only the frame; links inside that frame to other pages need `data-turbo-frame="_top"`.
 - Settings/edit pages (`content_for :page_class, "narrow"`): one card per form, title in the card header, save button in the card footer; irreversible actions last, in a `.card.danger`.
 - Modals only for short forms and confirmations. Confirmations always render `layouts/confirm_dialog` (`danger: false` for non-destructive actions). Modal footer order: Cancel (`btn ghost`), destructive (`btn danger`), primary last (`btn primary`).

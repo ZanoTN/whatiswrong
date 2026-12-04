@@ -3,9 +3,6 @@
 # Table name: app_notifications
 #
 #  id              :bigint           not null, primary key
-#  level_error     :boolean          default(FALSE)
-#  level_info      :boolean          default(FALSE)
-#  level_warning   :boolean          default(FALSE)
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  app_id          :bigint           not null
@@ -22,40 +19,10 @@
 #  fk_rails_...  (app_id => apps.id)
 #  fk_rails_...  (notification_id => notifications.id)
 #
+# Links an app to a notification that is not sent for every app (all_apps false).
 class AppNotification < ApplicationRecord
   belongs_to :app
   belongs_to :notification
 
-  def send_message(message)
-    unless notification.active
-      Rails.logger.info("Notification ##{id} is inactive, skipping sending message")
-      return
-    end
-
-    unless level_enabled?(message.level)
-      Rails.logger.info("Notification ##{id} is not configured to send #{message.level} messages, skipping")
-      return
-    end
-
-    # Send message via the appropriate service
-    case notification.service
-    when "telegram"
-      NotificationsService::Telegram.send_message(notification, message)
-    when "discord"
-      NotificationsService::Discord.send_message(notification, message)
-    else
-      raise "Unsupported notification service: #{notification.service}"
-    end
-  end
-
-  private
-
-  def level_enabled?(level)
-    case level
-    when "info" then level_info
-    when "warning" then level_warning
-    when "error" then level_error
-    else false
-    end
-  end
+  validates :notification_id, uniqueness: { scope: :app_id }
 end

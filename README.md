@@ -49,6 +49,13 @@ docker-compose -f <your-chosen-docker-compose-file.yml> up -d
 
 3. The application will be accessible at `http://localhost:8085`.
 
+### Environment variables
+
+| Variable | Description |
+| --- | --- |
+| `APP_HOST` | Public address of the application, used for the links in notifications (Telegram, Discord, email). A URL like `https://errors.example.com` or a host like `192.168.1.10:8085` (without a scheme, `http` is used, or `https` when `force_ssl` is on). Without it, notifications are sent without the link (email) or fail (Telegram, Discord). |
+| `DB_*` | Database connection (`DB_ADAPTER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`). |
+
 ## 🤝 Contributing
 
 Contributions are welcome! If you have any ideas for improvements or want to report a bug, please open an issue or submit a pull request.

@@ -26,6 +26,26 @@
             <%= Notification.human_attribute_name(:active) %>
           </label>
 
+          <fieldset class="field wide">
+            <legend><%= t("custom.notification.levels") %></legend>
+            <div class="checks">
+              <% Notification::LEVELS.each do |level| %>
+                <label class="check">
+                  <%= form.check_box "level_#{level}" %>
+                  <%= Notification.human_attribute_name("level_#{level}") %>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
+
+          <div class="field wide">
+            <label class="check">
+              <%= form.check_box :all_apps %>
+              <%= Notification.human_attribute_name(:all_apps) %>
+            </label>
+            <p class="help"><%= t("custom.notification.all_apps_help") %></p>
+          </div>
+
           <div class="field wide">
             <%= form.label :service %>
             <%= form.select :service, Notification.enum_options(:service), {},
@@ -45,6 +65,43 @@
               <p class="help">
                 <a href="https://gist.github.com/nafiesl/4ad622f344cd1dc3bb1ecbe468ff9f8a" target="_blank" rel="noopener noreferrer"><%= t("custom.notification.telegram.how_create_bot") %></a>
               </p>
+            </div>
+          </div>
+
+          <div class="stack email-fields">
+            <div class="field wide">
+              <%= form.label :email_to %>
+              <%= form.text_field :email_to, class: "input", placeholder: "alerts@example.com, team@example.com" %>
+              <p class="help"><%= t("custom.notification.email.recipients_help") %></p>
+            </div>
+            <div class="field wide">
+              <%= form.label :email_from %>
+              <%= form.email_field :email_from, class: "input", placeholder: "whatiswrong@example.com" %>
+            </div>
+            <div class="input-group">
+              <div class="field wide" style="flex: 1">
+                <%= form.label :smtp_host %>
+                <%= form.text_field :smtp_host, class: "input", placeholder: "smtp.example.com" %>
+              </div>
+              <div class="field" style="flex: 0 0 110px">
+                <%= form.label :smtp_port %>
+                <%= form.number_field :smtp_port, class: "input", min: 1, max: 65535, placeholder: "587" %>
+              </div>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_security %>
+              <%= form.select :smtp_security,
+                              Notification::SMTP_SECURITIES.map { |value| [ t("custom.notification.email.securities.#{value}"), value ] },
+                              {}, class: "input" %>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_username %>
+              <%= form.text_field :smtp_username, class: "input", autocomplete: "off" %>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_password %>
+              <%= form.password_field :smtp_password, value: @notification.smtp_password, class: "input", autocomplete: "new-password" %>
+              <p class="help"><%= t("custom.notification.email.auth_help") %></p>
             </div>
           </div>
 

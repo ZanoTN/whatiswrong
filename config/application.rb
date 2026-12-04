@@ -29,6 +29,10 @@ module Whatiswrong
 
     # config.eager_load_paths << Rails.root.join("extras")
 
+    # Public address of this application, used for the links in notifications.
+    # APP_HOST is a host ("errors.example.com", "192.168.1.10:8085") or a URL ("https://errors.example.com").
+    config.default_host = ENV["APP_HOST"].presence
+
     #  Se logger to max 25mb files with 5 rotated files
     config.logger = ActiveSupport::Logger.new(
       Rails.root.join("log", "#{Rails.env}.log"), 5,

@@ -17,6 +17,11 @@
     <%= App.model_name.human(count: 2) %>
   <% end %>
 
+  <%= link_to notifications_path, class: "nav-link", aria: { current: (current_controller_in_url?("notifications") ? "page" : nil) } do %>
+    <%= icon(:bell) %>
+    <%= Notification.model_name.human(count: 2) %>
+  <% end %>
+
   <%# User menu: native <details>, opens upwards %>
   <details class="user-menu">
     <summary class="nav-link" aria-label="<%= t("custom.navbar.user_menu") %>">

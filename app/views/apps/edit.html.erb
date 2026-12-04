@@ -51,36 +51,51 @@
   </div>
 </section>
 
-<%# Notifications: which levels each notification service receives %>
+<%# Notifications: which global notification services receive this app's messages %>
 <section class="card" id="notifications">
   <div class="card-header"><h2><%= t("custom.notification.manage_notification_services") %></h2></div>
 
-  <% if @app.app_notifications.any? %>
+  <% if @notifications.any? %>
     <%= form_with(model: @app) do |form| %>
+      <%= hidden_field_tag "app[notification_ids][]", "", id: nil %>
       <div class="table-wrap">
         <table class="table">
           <thead>
             <tr>
+              <th class="shrink"><%= t("custom.notification.linked") %></th>
               <th><%= Notification.model_name.human %></th>
-              <% %i[level_error level_warning level_info].each do |level| %>
-                <th class="shrink center"><%= t("activerecord.attributes.app_notification.#{level}") %></th>
-              <% end %>
+              <th><%= t("custom.notification.levels") %></th>
             </tr>
           </thead>
           <tbody>
-            <%= form.fields_for :app_notifications do |notification_form| %>
-              <% notification = notification_form.object.notification %>
+            <% @notifications.each do |notification| %>
+              <% linked = @app.notification_ids.include?(notification.id) %>
               <tr>
-                <td>
-                  <%= notification.name %>
-                  <span class="muted small"><%= notification.service.humanize %></span>
-                  <%= notification_form.hidden_field :id %>
+                <td class="shrink center">
+                  <% if notification.all_apps? %>
+                    <%# Sent for every app: the checkbox is informative, an existing link is kept %>
+                    <%= hidden_field_tag "app[notification_ids][]", notification.id, id: nil if linked %>
+                    <input type="checkbox" checked disabled aria-label="<%= notification.name %>">
+                  <% else %>
+                    <%= check_box_tag "app[notification_ids][]", notification.id, linked,
+                                      id: "app_notification_ids_#{notification.id}", aria: { label: notification.name } %>
+                  <% end %>
                 </td>
-                <% %i[level_error level_warning level_info].each do |level| %>
-                  <td class="shrink center">
-                    <%= notification_form.check_box level, aria: { label: "#{notification.name} – #{t("activerecord.attributes.app_notification.#{level}")}" } %>
-                  </td>
-                <% end %>
+                <td>
+                  <% if notification.all_apps? %>
+                    <%= notification.name %>
+                  <% else %>
+                    <label for="app_notification_ids_<%= notification.id %>"><%= notification.name %></label>
+                  <% end %>
+                  <span class="muted small"><%= notification.service.humanize %></span>
+                  <% if notification.all_apps? %>
+                    <span class="badge"><%= Notification.human_attribute_name(:all_apps) %></span>
+                  <% end %>
+                  <% unless notification.active? %>
+                    <span class="badge"><%= t("custom.setting.inactive") %></span>
+                  <% end %>
+                </td>
+                <td class="muted small"><%= notification_levels(notification) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -93,7 +108,7 @@
   <% else %>
     <p class="card-empty">
       <%= t("custom.app.no_notification_service") %> ·
-      <%= link_to t("custom.notification.new_notification"), settings_path(anchor: "notifications") %>
+      <%= link_to t("custom.notification.new_notification"), notifications_path %>
     </p>
   <% end %>
 </section>

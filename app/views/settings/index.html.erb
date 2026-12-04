@@ -61,30 +61,3 @@
     </div>
   <% end %>
 </section>
-
-<%# Notification services %>
-<section class="card" id="notifications">
-  <div class="card-header">
-    <h2><%= t("custom.setting.notification_services") %></h2>
-    <%= link_to t("custom.notification.new_notification"), new_notification_path, class: "btn sm", data: { turbo_frame: "modal" } %>
-  </div>
-
-  <% if @notifications.empty? %>
-    <p class="card-empty"><%= t("custom.notification.no_notification_service_set") %></p>
-  <% else %>
-    <% @notifications.each do |notification| %>
-      <div class="card-row">
-        <div>
-          <strong><%= notification.name %></strong>
-          <% if notification.active? %>
-            <span class="badge success"><%= t("custom.setting.active") %></span>
-          <% else %>
-            <span class="badge"><%= t("custom.setting.inactive") %></span>
-          <% end %>
-          <p class="muted small"><%= notification.service.humanize %></p>
-        </div>
-        <%= link_to t("general.edit"), edit_notification_path(notification), class: "btn sm", data: { turbo_frame: "modal" } %>
-      </div>
-    <% end %>
-  <% end %>
-</section>

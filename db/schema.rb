@@ -10,16 +10,13 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_130001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
   create_table "app_notifications", force: :cascade do |t|
     t.bigint "app_id", null: false
     t.datetime "created_at", null: false
-    t.boolean "level_error", default: false
-    t.boolean "level_info", default: false
-    t.boolean "level_warning", default: false
     t.bigint "notification_id", null: false
     t.datetime "updated_at", null: false
     t.index ["app_id", "notification_id"], name: "index_app_notifications_on_app_id_and_notification_id", unique: true
@@ -64,6 +61,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_130001) do
     t.string "name", null: false
     t.string "service", null: false
     t.datetime "updated_at", null: false
+    t.boolean "level_error", default: true, null: false
+    t.boolean "level_warning", default: false, null: false
+    t.boolean "level_info", default: false, null: false
+    t.boolean "all_apps", default: false, null: false
   end
 
   create_table "sessions", force: :cascade do |t|

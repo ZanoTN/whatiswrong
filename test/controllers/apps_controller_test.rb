@@ -47,6 +47,24 @@ class AppsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main form[action=?]", app_path(app)
   end
 
+  test "update links and unlinks notifications, keeping links of notifications sent for every app" do
+    app = App.create!(name: "Editable")
+    discord = Notification.create!(name: "Discord", service: "discord", webhook_url: "https://example.test/hook")
+    global = Notification.create!(name: "Global", service: "discord", webhook_url: "https://example.test/hook", all_apps: true)
+    app.notifications << global
+
+    get edit_app_path(app)
+    assert_select "input[type=checkbox][name='app[notification_ids][]'][value=?]", discord.id.to_s
+    assert_select "input[type=checkbox][disabled][checked]"
+
+    patch app_path(app), params: { app: { notification_ids: [ "", discord.id, global.id ] } }
+    assert_redirected_to edit_app_path(app)
+    assert_equal [ discord, global ].map(&:id).sort, app.reload.notification_ids.sort
+
+    patch app_path(app), params: { app: { notification_ids: [ "" ] } }
+    assert_empty app.reload.notifications
+  end
+
   test "should get new" do
     get new_app_path
     assert_response :success

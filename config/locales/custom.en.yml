@@ -69,7 +69,6 @@ en:
       account: "Account"
       preferences: "Preferences"
       change_password: "Change password"
-      notification_services: "Notification services"
       active: "Active"
       inactive: "Inactive"
       message:
@@ -130,11 +129,30 @@ en:
     notification:
       new_notification: "New Notification"
       edit_notification: "Edit Notification: %{notification_title}"
-      no_notification_service_set: "No notification service configured"
       manage_notification_services: "Manage Notification Services"
       confirm_delete_notification: "Are you sure you want to delete this notification? This action cannot be undone."
+      count:
+        one: "%{count} notification"
+        other: "%{count} notifications"
+      no_notifications: "No notifications found."
+      apps: "Applications"
+      levels: "Levels"
+      linked: "Linked"
+      all_apps_help: "Send this notification for the messages of every application. When off, link it from each application's page."
+      apps_count:
+        zero: "No applications"
+        one: "%{count} application"
+        other: "%{count} applications"
       telegram:
         how_create_bot: "How to create a Telegram bot?"
+      email:
+        recipients_help: "One or more addresses, separated by commas."
+        auth_help: "Leave username and password empty if the server needs no authentication."
+        view_message: "View message"
+        securities:
+          starttls: "STARTTLS (port 587)"
+          ssl: "SSL/TLS (port 465)"
+          none: "None (port 25)"
       discord:
         how_create_webhook: "How to create a Discord webhook?"
       message:

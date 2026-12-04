@@ -69,7 +69,6 @@ it:
       account: "Account"
       preferences: "Preferenze"
       change_password: "Cambia password"
-      notification_services: "Sistemi di notifica"
       active: "Attivo"
       inactive: "Disattivo"
       message:
@@ -130,11 +129,30 @@ it:
     notification:
       new_notification: "Nuova Notifica"
       edit_notification: "Modifica Notifica: %{notification_title}"
-      no_notification_service_set: "Nessuna sistema di notifica configurato"
       manage_notification_services: "Gestisci Sistemi di Notifica"
       confirm_delete_notification: "Sei sicuro di voler eliminare questa notifica? Questa azione non può essere annullata."
+      count:
+        one: "%{count} notifica"
+        other: "%{count} notifiche"
+      no_notifications: "Nessuna notifica trovata."
+      apps: "Applicazioni"
+      levels: "Livelli"
+      linked: "Collegata"
+      all_apps_help: "Invia questa notifica per i messaggi di tutte le applicazioni. Se disattivata, collegala dalla pagina di ogni applicazione."
+      apps_count:
+        zero: "Nessuna applicazione"
+        one: "%{count} applicazione"
+        other: "%{count} applicazioni"
       telegram:
         how_create_bot: "Come creare un bot Telegram?"
+      email:
+        recipients_help: "Uno o più indirizzi, separati da virgole."
+        auth_help: "Lascia vuoti utente e password se il server non richiede autenticazione."
+        view_message: "Vedi messaggio"
+        securities:
+          starttls: "STARTTLS (porta 587)"
+          ssl: "SSL/TLS (porta 465)"
+          none: "Nessuna (porta 25)"
       discord:
         how_create_webhook: "Come creare un webhook Discord?"
       message:

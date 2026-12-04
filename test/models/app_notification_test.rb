@@ -1,43 +1,32 @@
 require "test_helper"
 
+# == Schema Information
+#
+# Table name: app_notifications
+#
+#  id              :bigint           not null, primary key
+#  created_at      :datetime         not null
+#  updated_at      :datetime         not null
+#  app_id          :bigint           not null
+#  notification_id :bigint           not null
+#
+# Indexes
+#
+#  index_app_notifications_on_app_id                      (app_id)
+#  index_app_notifications_on_app_id_and_notification_id  (app_id,notification_id) UNIQUE
+#  index_app_notifications_on_notification_id             (notification_id)
+#
+# Foreign Keys
+#
+#  fk_rails_...  (app_id => apps.id)
+#  fk_rails_...  (notification_id => notifications.id)
+#
 class AppNotificationTest < ActiveSupport::TestCase
-  setup do
-    @notification = Notification.create!(name: "Telegram test", service: "telegram", chat_id: "1", bot_token: "token")
-    @app_notification = AppNotification.find_by!(app: App.system_app, notification: @notification)
-    @app_notification.update!(level_info: false, level_warning: false, level_error: false)
-  end
+  test "an app links to a notification only once" do
+    app = App.create!(name: "Billing")
+    notification = Notification.create!(name: "Discord", service: "discord", webhook_url: "https://example.test/hook")
+    AppNotification.create!(app: app, notification: notification)
 
-  test "does not send error messages when the error level is disabled" do
-    assert_not sent?(level: "error")
-  end
-
-  test "sends only the enabled levels" do
-    @app_notification.update!(level_error: true)
-
-    assert sent?(level: "error")
-    assert_not sent?(level: "warning")
-    assert_not sent?(level: "info")
-  end
-
-  test "does not send when the notification is inactive" do
-    @app_notification.update!(level_error: true)
-    @notification.update!(active: false)
-
-    assert_not sent?(level: "error")
-  end
-
-  private
-
-  # Calls send_message with the Telegram service replaced by a spy
-  def sent?(level:)
-    sent = false
-    message = Message.new(app: App.system_app, level: level, message: "boom")
-    service = NotificationsService::Telegram
-    original = service.method(:send_message)
-    service.define_singleton_method(:send_message) { |*| sent = true }
-    @app_notification.reload.send_message(message)
-    sent
-  ensure
-    service.define_singleton_method(:send_message, original)
+    assert_not AppNotification.new(app: app, notification: notification).valid?
   end
 end

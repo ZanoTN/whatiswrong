@@ -49,8 +49,13 @@ en:
         services:
           email: "Email"
           telegram: "Telegram"
+          discord: "Discord"
         configuration: "Configuration"
         active: "Active"
+        all_apps: "All applications"
+        level_info: "Info"
+        level_warning: "Warning"
+        level_error: "Error"
         created_at: "Created At"
         updated_at: "Updated At"
 
@@ -58,14 +63,17 @@ en:
         bot_token: "Token Bot"
         chat_id: "ID Chat"
 
+        # Email specific fields
+        smtp_host: "SMTP server"
+        smtp_port: "Port"
+        smtp_username: "SMTP username"
+        smtp_password: "SMTP password"
+        smtp_security: "Security"
+        email_from: "Sender"
+        email_to: "Recipients"
+
         # Discord specific fields
         webhook_url: "Webhook URL"
-      app_notification:
-        level_info: "Info"
-        level_warning: "Warning"
-        level_error: "Error"
-        created_at: "Created At"
-        updated_at: "Updated At"
     errors:
       messages:
         no_levels_selected: "At least one notification level must be selected"
