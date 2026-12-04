@@ -35,7 +35,6 @@
 
 # Kamal
 /config/deploy*.yml
-/.kamal
 
 # Not needed in the production image
 /.devcontainer

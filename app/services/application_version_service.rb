@@ -22,10 +22,10 @@ class ApplicationVersionService
 
         ApplicationVersion.set("online_image_version", version)
       else
-        puts "Error fetching online version: #{response.status}"
+        Rails.logger.warn "Error fetching online version: #{response.status}"
       end
     rescue => e
-      puts "Exception fetching online version: #{e.message}"
+      Rails.logger.warn "Exception fetching online version: #{e.message}"
     end
   end
 
