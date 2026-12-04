@@ -15,6 +15,7 @@ services:
     image: zanotn/whatiswrong:${WHATISWRONG_VERSION:-latest}
     environment:
       APP_HOST: ${APP_HOST:-http://localhost:8085} # Public address of WhatIsWrong, used for the links in notifications
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:-} # Optional: empty = key generated and kept in the secrets volume
       DB_ADAPTER: sqlite3
     ports:
       - "${APP_PORT:-8085}:3000"
