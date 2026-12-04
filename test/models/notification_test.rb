@@ -5,7 +5,7 @@
 #  id            :bigint           not null, primary key
 #  active        :boolean          default(TRUE), not null
 #  all_apps      :boolean          default(FALSE), not null
-#  configuration :jsonb            not null
+#  configuration :text             not null
 #  level_error   :boolean          default(TRUE), not null
 #  level_info    :boolean          default(FALSE), not null
 #  level_warning :boolean          default(FALSE), not null
@@ -85,5 +85,14 @@ class NotificationTest < ActiveSupport::TestCase
     sent
   ensure
     service.define_singleton_method(:send_message, original)
+  end
+
+  test "stores the configuration encrypted" do
+    notification = Notification.create!(name: "Discord secret", service: "discord", webhook_url: "https://discord.test/hook/secret")
+    raw = Notification.connection.select_value("SELECT configuration FROM notifications WHERE id = #{notification.id}")
+
+    assert ActiveRecord::Encryption.encryptor.encrypted?(raw)
+    assert_not_includes raw, "discord.test"
+    assert_equal "https://discord.test/hook/secret", notification.reload.webhook_url
   end
 end

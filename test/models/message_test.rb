@@ -37,4 +37,19 @@ class MessageTest < ActiveSupport::TestCase
     assert ActiveRecord::Encryption.encryptor.encrypted?(raw["backtrace"])
     assert_not_includes raw["context"], "secret"
   end
+
+  test "filtered_context hides sensitive keys, nested and in arrays" do
+    message = Message.new(context: { user_id: 1, password: "hunter2", headers: { api_key: "abc" }, items: [ { token: "t" } ] }.to_json)
+    filtered = JSON.parse(message.filtered_context)
+
+    assert_equal 1, filtered["user_id"]
+    assert_equal "[FILTERED]", filtered["password"]
+    assert_equal "[FILTERED]", filtered.dig("headers", "api_key")
+    assert_equal "[FILTERED]", filtered.dig("items", 0, "token")
+  end
+
+  test "filtered_context returns a non-JSON context as it is" do
+    assert_equal "user 42", Message.new(context: "user 42").filtered_context
+    assert_equal "", Message.new.filtered_context
+  end
 end

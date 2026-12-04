@@ -104,7 +104,7 @@ Highlighted on the server (no JavaScript, no CDN) by `CodeHelper`, inside a `pre
 
 ```erb
 <pre class="code"><code><%= highlight_code(code, :ruby) %></code></pre>   <%# any Rouge language: ruby, javascript, bash, cpp, json... %>
-<pre class="code"><code><%= highlight_json(@message.context) %></code></pre>  <%# pretty-printed if it is JSON, as is otherwise (message context: highlight_context, filters sensitive keys) %>
+<pre class="code"><code><%= highlight_json(@message.filtered_context) %></code></pre>  <%# pretty-printed if it is JSON, as is otherwise %>
 <pre class="code"><code><%= highlight_backtrace(@message.backtrace) %></code></pre>
 ```
 

@@ -29,8 +29,8 @@ module NotificationsService
           },
           {
             "title": "Context:",
-            #  "description": "```json\n#{JSON.pretty_generate(JSON.parse(message.context), indent: '  ')}\n```",
-            "description": "```json\n#{ApplicationHelper.format_json(message.context)}\n```",
+            # Sensitive keys are filtered out: Discord is outside the application
+            "description": "```json\n#{message.filtered_context}\n```",
             "color": get_message_color(message)
           },
           {

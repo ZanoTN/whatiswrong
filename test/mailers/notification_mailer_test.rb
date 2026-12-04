@@ -7,7 +7,8 @@ class NotificationMailerTest < ActionMailer::TestCase
       smtp_username: "user", smtp_password: "secret", smtp_security: "starttls",
       email_from: "whatiswrong@example.test", email_to: "a@example.test, b@example.test"
     )
-    @message = Message.create!(app: App.system_app, level: "error", message: "boom", backtrace: "app.rb:1")
+    @message = Message.create!(app: App.system_app, level: "error", message: "boom", backtrace: "app.rb:1",
+                               context: { user_id: 7, password: "hunter2" }.to_json)
   end
 
   test "new_message goes to every recipient through the notification's SMTP server" do
@@ -18,6 +19,15 @@ class NotificationMailerTest < ActionMailer::TestCase
     assert_equal "[WhatIsWrong] ERROR: boom", mail.subject
     assert_includes mail.text_part.body.to_s, "app.rb:1"
     assert_includes mail.html_part.body.to_s, "boom"
+  end
+
+  test "new_message hides the sensitive keys of the context" do
+    mail = NotificationMailer.with(notification: @notification, message: @message).new_message
+
+    [ mail.text_part, mail.html_part ].each do |part|
+      assert_includes part.body.to_s, "[FILTERED]"
+      assert_not_includes part.body.to_s, "hunter2"
+    end
   end
 
   test "the email service delivers the email" do

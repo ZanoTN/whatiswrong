@@ -125,4 +125,14 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "<script>alert(1)</script>"
     assert_includes response.body, "&lt;script&gt;alert(1)&lt;/script&gt;"
   end
+
+  test "show hides the sensitive keys of the context" do
+    message = Message.create!(app: App.system_app, level: "error", message: "boom",
+                              context: { user_id: 7, password: "hunter2" }.to_json)
+
+    get message_path(message)
+
+    assert_not_includes response.body, "hunter2"
+    assert_includes response.body, "[FILTERED]"
+  end
 end

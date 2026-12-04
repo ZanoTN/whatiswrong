@@ -64,6 +64,22 @@ class Message < ApplicationRecord
     !self.readed_at.nil?
   end
 
+  # Pretty-printed context with the values of sensitive keys (config.filter_parameters) replaced by
+  # [FILTERED], for the message page and the notifications: the database keeps the original.
+  # A context that is not JSON is returned as it is.
+  def filtered_context
+    return "" if context.blank?
+
+    # Wrapped so that top-level arrays (of objects) are filtered too
+    JSON.pretty_generate(Message.context_filter.filter("context" => JSON.parse(context))["context"])
+  rescue JSON::ParserError
+    context
+  end
+
+  def self.context_filter
+    @context_filter ||= ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
+  end
+
   private
 
   def update_last_used_at_app

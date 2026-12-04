@@ -38,10 +38,6 @@ module ApplicationHelper
     ApplicationHelper.format_date(date)
   end
 
-  def format_json(string)
-    ApplicationHelper.format_json(string)
-  end
-
   def self.format_datetime(datetime)
     if datetime.nil?
       return ""
@@ -56,14 +52,5 @@ module ApplicationHelper
     end
 
     date.strftime("%d %m %Y")
-  end
-
-  # Pretty-prints a JSON string; any other text is returned unchanged
-  def self.format_json(string)
-    return "" if string.blank?
-
-    JSON.pretty_generate(JSON.parse(string), indent: "  ")
-  rescue JSON::ParserError
-    string
   end
 end

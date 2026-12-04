@@ -8,7 +8,7 @@
 <% if @message.context.present? %>
 
 <%= Message.human_attribute_name(:context) %>:
-<%= ApplicationHelper.format_json(@message.context) %>
+<%= @message.filtered_context %>
 <% end %>
 <% if @message.backtrace.present? %>
 

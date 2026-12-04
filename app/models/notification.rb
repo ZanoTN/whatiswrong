@@ -5,7 +5,7 @@
 #  id            :bigint           not null, primary key
 #  active        :boolean          default(TRUE), not null
 #  all_apps      :boolean          default(FALSE), not null
-#  configuration :jsonb            not null
+#  configuration :text             not null
 #  level_error   :boolean          default(TRUE), not null
 #  level_info    :boolean          default(FALSE), not null
 #  level_warning :boolean          default(FALSE), not null
@@ -15,6 +15,12 @@
 #  updated_at    :datetime         not null
 #
 class Notification < ApplicationRecord
+  # Holds bot tokens, webhook URLs and SMTP passwords: encrypted in the database
+  # (keys: config/initializers/active_record_encryption.rb)
+  serialize :configuration, coder: JSON
+  encrypts :configuration
+  attribute :configuration, default: -> { {} }
+
   store_accessor :configuration,
     :chat_id,
     :bot_token,

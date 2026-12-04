@@ -31,7 +31,7 @@
 
 <div class="cards">
   <% [ [ :backtrace, highlight_backtrace(@message.backtrace) ],
-       [ :context, highlight_context(@message.context) ] ].each do |attribute, text| %>
+       [ :context, highlight_json(@message.filtered_context) ] ].each do |attribute, text| %>
     <section class="card" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
       <div class="card-header">
         <h2><%= Message.human_attribute_name(attribute) %></h2>
