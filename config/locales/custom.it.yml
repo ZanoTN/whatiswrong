@@ -144,6 +144,9 @@ it:
       levels: "Livelli"
       linked: "Collegata"
       all_apps_help: "Invia questa notifica per i messaggi di tutte le applicazioni. Se disattivata, collegala dalla pagina di ogni applicazione."
+      repeated:
+        one: "Ripetuto una volta negli ultimi %{minutes} minuti"
+        other: "Ripetuto %{count} volte negli ultimi %{minutes} minuti"
       apps_count:
         zero: "Nessuna applicazione"
         one: "%{count} applicazione"

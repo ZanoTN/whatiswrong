@@ -2,7 +2,7 @@ require "cgi"
 
 module NotificationsService
   class Discord < Base
-    def self.send_message(notification, message)
+    def self.send_message(notification, message, repeat_count: 0)
       if notification.webhook_url.blank?
         raise ArgumentError, "Invalid Discord notification configuration"
       end
@@ -42,6 +42,10 @@ module NotificationsService
         "username": "WhatIsWrong BOT",
         "attachments": []
       }
+
+      if (repeated = repeated_text(repeat_count))
+        params[:embeds].first[:fields] << { "name": "🔁", "value": repeated, "inline": false }
+      end
 
       # Trim description fields to Discord limits
       params[:embeds].each do |embed|

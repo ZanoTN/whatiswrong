@@ -90,7 +90,7 @@ class Notification < ApplicationRecord
     LEVELS.include?(level.to_s) && public_send("level_#{level}")
   end
 
-  def send_message(message)
+  def send_message(message, repeat_count: 0)
     unless active
       Rails.logger.info("Notification ##{id} is inactive, skipping sending message")
       return
@@ -103,11 +103,11 @@ class Notification < ApplicationRecord
 
     case service
     when "telegram"
-      NotificationsService::Telegram.send_message(self, message)
+      NotificationsService::Telegram.send_message(self, message, repeat_count: repeat_count)
     when "discord"
-      NotificationsService::Discord.send_message(self, message)
+      NotificationsService::Discord.send_message(self, message, repeat_count: repeat_count)
     when "email"
-      NotificationsService::Email.send_message(self, message)
+      NotificationsService::Email.send_message(self, message, repeat_count: repeat_count)
     else
       raise "Unsupported notification service: #{service}"
     end

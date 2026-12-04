@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -51,7 +51,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_190000) do
     t.datetime "occurred_at", null: false
     t.datetime "readed_at"
     t.datetime "updated_at", null: false
+    t.string "fingerprint"
+    t.boolean "notification_window_start", default: false, null: false
     t.index ["app_id"], name: "index_messages_on_app_id"
+    t.index ["fingerprint", "created_at"], name: "index_messages_on_fingerprint_and_created_at"
   end
 
   create_table "notifications", force: :cascade do |t|

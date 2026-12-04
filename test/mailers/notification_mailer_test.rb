@@ -35,4 +35,11 @@ class NotificationMailerTest < ActionMailer::TestCase
       NotificationsService::Email.send_message(@notification, @message)
     end
   end
+
+  test "new_message says how many times the error was repeated" do
+    mail = NotificationMailer.with(notification: @notification, message: @message, repeat_count: 4).new_message
+
+    assert_equal "[WhatIsWrong] ERROR: boom (Repeated 4 times in the last 15 minutes)", mail.subject
+    assert_includes mail.text_part.body.to_s, "Repeated 4 times in the last 15 minutes"
+  end
 end

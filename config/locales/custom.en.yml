@@ -144,6 +144,9 @@ en:
       levels: "Levels"
       linked: "Linked"
       all_apps_help: "Send this notification for the messages of every application. When off, link it from each application's page."
+      repeated:
+        one: "Repeated once in the last %{minutes} minutes"
+        other: "Repeated %{count} times in the last %{minutes} minutes"
       apps_count:
         zero: "No applications"
         one: "%{count} application"

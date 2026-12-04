@@ -2,20 +2,23 @@
 #
 # Table name: messages
 #
-#  id          :bigint           not null, primary key
-#  backtrace   :text
-#  context     :text
-#  level       :string           not null
-#  message     :string           not null
-#  occurred_at :datetime         not null
-#  readed_at   :datetime
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  app_id      :bigint           not null
+#  id                        :bigint           not null, primary key
+#  backtrace                 :text
+#  context                   :text
+#  fingerprint               :string
+#  level                     :string           not null
+#  message                   :string           not null
+#  notification_window_start :boolean          default(FALSE), not null
+#  occurred_at               :datetime         not null
+#  readed_at                 :datetime
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  app_id                    :bigint           not null
 #
 # Indexes
 #
-#  index_messages_on_app_id  (app_id)
+#  index_messages_on_app_id                      (app_id)
+#  index_messages_on_fingerprint_and_created_at  (fingerprint,created_at)
 #
 # Foreign Keys
 #
@@ -23,6 +26,10 @@
 #
 class Message < ApplicationRecord
   belongs_to :app
+
+  # The same error (see #compute_fingerprint) is notified at most once in this window:
+  # the repetitions are summarized in a single notification when it ends
+  NOTIFICATION_WINDOW = 15.minutes
 
   # Encrypted in the database (keys: config/initializers/active_record_encryption.rb), so not searchable
   encrypts :backtrace, :context
@@ -53,11 +60,50 @@ class Message < ApplicationRecord
     if self.occurred_at.nil?
       self.occurred_at = DateTime.now
     end
+    self.fingerprint = compute_fingerprint
   end
 
   after_create do
     update_last_used_at_app
     SendNotificationsJob.perform_later(id)
+  end
+
+  # Repetitions of the error that opened the window started at window_start
+  def self.repeats_in_notification_window(fingerprint, window_start)
+    where(fingerprint: fingerprint, notification_window_start: false)
+      .where(created_at: window_start...(window_start + NOTIFICATION_WINDOW))
+  end
+
+  # Opens a notification window unless one is already open for the same error.
+  # Returns true when this message must be notified now.
+  def start_notification_window
+    started = false
+
+    transaction do
+      # Serializes the check between concurrent jobs of the same app
+      app.lock!
+
+      open_window = Message.where(fingerprint: fingerprint, notification_window_start: true)
+                           .where(created_at: (created_at - NOTIFICATION_WINDOW)..created_at)
+                           .where.not(id: id)
+                           .exists?
+      unless open_window
+        update_column(:notification_window_start, true)
+        started = true
+      end
+    end
+
+    started
+  end
+
+  # Sends the message through the active notifications of its app.
+  # repeat_count: times the error was repeated in the notification window.
+  def notify(repeat_count: 0)
+    Notification.active.for_app(app).each do |notification|
+      notification.send_message(self, repeat_count: repeat_count)
+    rescue => e
+      Rails.logger.error("Failed to send notification ##{notification.id} for message ##{id}: #{e.message}")
+    end
   end
 
   def readed?
@@ -81,6 +127,11 @@ class Message < ApplicationRecord
   end
 
   private
+
+  # Same app, level and text: the same error
+  def compute_fingerprint
+    Digest::SHA256.hexdigest([ app_id, level, message ].join("\0"))
+  end
 
   def update_last_used_at_app
     #  Prevent updating last_used_at too often

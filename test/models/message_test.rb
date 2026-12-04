@@ -2,20 +2,23 @@
 #
 # Table name: messages
 #
-#  id          :bigint           not null, primary key
-#  backtrace   :text
-#  context     :text
-#  level       :string           not null
-#  message     :string           not null
-#  occurred_at :datetime         not null
-#  readed_at   :datetime
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
-#  app_id      :bigint           not null
+#  id                        :bigint           not null, primary key
+#  backtrace                 :text
+#  context                   :text
+#  fingerprint               :string
+#  level                     :string           not null
+#  message                   :string           not null
+#  notification_window_start :boolean          default(FALSE), not null
+#  occurred_at               :datetime         not null
+#  readed_at                 :datetime
+#  created_at                :datetime         not null
+#  updated_at                :datetime         not null
+#  app_id                    :bigint           not null
 #
 # Indexes
 #
-#  index_messages_on_app_id  (app_id)
+#  index_messages_on_app_id                      (app_id)
+#  index_messages_on_fingerprint_and_created_at  (fingerprint,created_at)
 #
 # Foreign Keys
 #
