@@ -90,7 +90,9 @@ Each form in its own card with its save button in the footer. Irreversible actio
 ```
 
 `.field` is max 420px wide; `.field.wide` fills the card. Checkbox: `<label class="check">`; a group of checkboxes: `<fieldset class="field">` with a `<legend>` and the checks inside `.checks`. Errors: `render "layouts/form_errors", model:`.
-Radio groups shown as buttons (and period links): `.segmented`.
+Radio groups shown as buttons (and period links): `.segmented` (scrolls horizontally when it does not fit; `.segmented.wrap` wraps onto more lines instead, as separate buttons).
+Long text to preview at the bottom of a card (e.g. a prompt to copy): `<details class="disclosure">` with a `<summary>` and a `<pre>`.
+Tabs (e.g. code examples per language): one card, a `.segmented` radio strip in a `.card-toolbar`, panels marked `data-tabs-target="panel"` (all but the first `hidden`), radios with `data-action="change->tabs#select"` and the panel index as value. A copy button in the header with the `clipboard` controller copies the visible panel.
 
 ## Buttons and badges
 

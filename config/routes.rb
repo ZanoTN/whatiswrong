@@ -12,6 +12,8 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "page#index"
 
+  # Public Markdown version of the API docs, for coding assistants (before docs/api, which would match it too)
+  get "docs/api.md", to: "page#api_docs_markdown", as: :api_docs_markdown, format: false, defaults: { format: "md" }
   get "docs/api", to: "page#api_docs", as: :api_docs
   get "confirm_logout", to: "page#confirm_logout", as: :confirm_logout
 

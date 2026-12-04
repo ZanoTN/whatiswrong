@@ -1,5 +1,7 @@
-<% endpoint = "#{@app_url}/api/v1/message" %>
-<% api_key = @key.presence || "YOUR_API_KEY" %>
+<% endpoint = api_docs_endpoint %>
+<% api_key = @key.presence || ApiDocsHelper::API_KEY_PLACEHOLDER %>
+<% examples = api_docs_examples(endpoint, api_key) %>
+<% ai_prompt = api_docs_ai_prompt(endpoint, @key, api_docs_markdown_url) %>
 
 <% content_for :page_class, "narrow" %>
 <%= render "layouts/breadcrumb", items: [ t("custom.api_docs.title") ] %>
@@ -9,9 +11,25 @@
     <h1><%= t("custom.api_docs.title") %></h1>
     <p><%= t("custom.api_docs.intro") %></p>
   </div>
+  <%= link_to t("custom.api_docs.markdown_version"), api_docs_markdown_path, class: "btn", target: "_blank" %>
 </div>
 
 <div class="stack">
+
+  <%# AI assistant: a ready-made prompt that adds the integration to a project %>
+  <section class="card" id="ai-assistant" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
+    <div class="card-header">
+      <h2><%= t("custom.api_docs.title_ai_prompt") %></h2>
+      <button type="button" class="btn sm primary" data-clipboard-target="button" data-action="clipboard#copy"><%= t("custom.api_docs.copy_ai_prompt") %></button>
+    </div>
+    <div class="card-body">
+      <p class="muted small"><%= t("custom.api_docs.description_ai_prompt") %></p>
+    </div>
+    <details class="disclosure">
+      <summary><%= t("custom.api_docs.show_ai_prompt") %></summary>
+      <pre><code data-clipboard-target="source"><%= ai_prompt.chomp %></code></pre>
+    </details>
+  </section>
 
   <%# Endpoint %>
   <section class="card" id="endpoint" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
@@ -43,12 +61,7 @@
           </tr>
         </thead>
         <tbody>
-          <% [ [ "key", "string", true ],
-               [ "level", "string", true ],
-               [ "message", "string", true ],
-               [ "backtrace", "string | JSON", false ],
-               [ "context", "string | JSON", false ],
-               [ "occurred_at", "string (ISO 8601)", false ] ].each do |field, type, required| %>
+          <% ApiDocsHelper::API_DOCS_FIELDS.each do |field, type, required| %>
             <tr>
               <td class="shrink">
                 <code><%= field %></code>
@@ -79,7 +92,7 @@
           </tr>
         </thead>
         <tbody>
-          <% [ [ 201, "success" ], [ 400, "warning" ], [ 401, "error" ], [ 422, "error" ] ].each do |status, badge| %>
+          <% ApiDocsHelper::API_DOCS_RESPONSES.each do |status, badge| %>
             <tr>
               <td class="shrink"><span class="badge <%= badge %>"><%= status %></span></td>
               <td><%= t("custom.api_docs.responses.status_#{status}") %></td>
@@ -90,95 +103,21 @@
     </div>
   </section>
 
-  <%# Examples %>
-  <h2 style="margin-top: 8px"><%= t("custom.api_docs.title_examples") %></h2>
-
-  <% examples = {
-       "cURL" => [ "bash", <<~CODE ],
-         curl --request PUT '#{endpoint}' \\
-           --header 'Content-Type: application/json' \\
-           --data '{
-             "key": "#{api_key}",
-             "level": "error",
-             "message": "Something went wrong",
-             "backtrace": "app/models/user.rb:42",
-             "context": { "user_id": 1 },
-             "occurred_at": "2025-12-23T16:12:24+00:00"
-           }'
-       CODE
-       "JavaScript (Express.js)" => [ "javascript", <<~CODE ],
-         app.use((err, req, res, next) => {
-           fetch("#{endpoint}", {
-             method: "PUT",
-             headers: { "Content-Type": "application/json" },
-             body: JSON.stringify({
-               key: "#{api_key}",
-               level: "error",
-               message: err.message,
-               backtrace: err.stack,
-               context: { url: req.originalUrl },
-               occurred_at: new Date().toISOString()
-             })
-           }).catch(() => {});
-
-           res.status(500).end();
-         });
-       CODE
-       "Ruby on Rails" => [ "ruby", <<~CODE ],
-         class ApplicationController < ActionController::Base
-           rescue_from StandardError, with: :handle_error
-
-           private
-
-           def handle_error(error)
-             Faraday.put("#{endpoint}") do |req|
-               req.headers["Content-Type"] = "application/json"
-               req.body = {
-                 key: "#{api_key}",
-                 level: "error",
-                 message: error.message,
-                 backtrace: error.backtrace,
-                 context: { path: request.fullpath },
-                 occurred_at: Time.now.utc.iso8601
-               }.to_json
-             end
-
-             head :internal_server_error
-           end
-         end
-       CODE
-       "C++ (ESP32)" => [ "cpp", <<~CODE ]
-         void sendError(String message, String backtrace = "") {
-           if (WiFi.status() != WL_CONNECTED) return;
-
-           HTTPClient http;
-           http.begin("#{endpoint}");
-           http.addHeader("Content-Type", "application/json");
-
-           // occurred_at omitted: the server uses the time of arrival
-           String payload = "{";
-           payload += "\\"key\\":\\"#{api_key}\\",";
-           payload += "\\"level\\":\\"error\\",";
-           payload += "\\"message\\":\\"" + message + "\\",";
-           payload += "\\"backtrace\\":\\"" + backtrace + "\\",";
-           payload += "\\"context\\":\\"ESP32\\"";
-           payload += "}";
-
-           int httpResponseCode = http.PUT(payload);
-           Serial.println("HTTP Response: " + String(httpResponseCode));
-
-           http.end();
-         }
-       CODE
-     } %>
-
-  <% examples.each do |name, (language, code)| %>
-    <section class="card" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
-      <div class="card-header">
-        <h2><%= name %></h2>
-        <button type="button" class="btn sm" data-clipboard-target="button" data-action="clipboard#copy"><%= t("general.copy") %></button>
+  <%# Examples: one card, a language/framework selector strip, one code panel per example %>
+  <section class="card" id="examples" data-controller="tabs clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
+    <div class="card-header">
+      <h2><%= t("custom.api_docs.title_examples") %></h2>
+      <button type="button" class="btn sm" data-clipboard-target="button" data-action="clipboard#copy"><%= t("general.copy") %></button>
+    </div>
+    <div class="card-toolbar">
+      <div class="segmented wrap" role="radiogroup" aria-label="<%= t("custom.api_docs.title_examples") %>">
+        <% examples.each_key.with_index do |name, index| %>
+          <label><input type="radio" name="example" value="<%= index %>" <%= "checked" if index.zero? %> data-action="change->tabs#select"><%= name %></label>
+        <% end %>
       </div>
-      <pre class="code"><code data-clipboard-target="source"><%= highlight_code(code.chomp, language) %></code></pre>
-    </section>
-  <% end %>
+    </div>
+    <% examples.each_with_index do |(name, (language, code)), index| %>
+      <pre class="code" data-tabs-target="panel" <%= "hidden" unless index.zero? %>><code data-clipboard-target="source"><%= highlight_code(code.chomp, language) %></code></pre>
+    <% end %>
+  </section>
 </div>

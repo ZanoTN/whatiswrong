@@ -1,0 +1,54 @@
+<% endpoint = api_docs_endpoint %>
+<% api_key = ApiDocsHelper::API_KEY_PLACEHOLDER %>
+# WhatIsWrong API
+
+WhatIsWrong collects error messages from multiple applications and centralizes them in one place. Each application sends its messages with a single HTTP request, authenticated by its own API key.
+
+## Endpoint
+
+```
+PUT <%= endpoint %>
+Content-Type: application/json
+```
+
+The body is a JSON object. No other header is required: the API key travels in the body.
+
+## Body parameters
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `key` | string | yes | API key of the application, shown in its settings page in WhatIsWrong. It is a secret: keep it out of source control (e.g. in an environment variable). |
+| `level` | string | yes | One of `error`, `warning`, `info`. |
+| `message` | string | yes | Short description of the problem, e.g. the exception message. |
+| `backtrace` | string \| JSON | no | Backtrace or stack trace, as plain text or JSON (e.g. an array of lines). |
+| `context` | string \| JSON | no | Extra information (request URL, HTTP method, user id, job name...), as plain text or JSON. Never include passwords, tokens, cookies or other secrets. |
+| `occurred_at` | string (ISO 8601) | no | When it happened, e.g. `2025-12-23T16:12:24+00:00`. Defaults to the time of arrival. |
+
+## Responses
+
+| Status | Description |
+| --- | --- |
+| `201` | Message saved. |
+| `400` | `level` or `message` missing, or invalid `level`. |
+| `401` | API key missing or invalid. |
+| `422` | The message could not be saved. |
+
+## Integration guidelines
+
+- Coding assistants: before changing anything, tell the user what you found. If you are not sure which language, framework or error handling mechanism to hook into, ask the user instead of guessing. If the project has more than one (e.g. a backend and a frontend, an API and a worker, several apps in a monorepo), list them and ask whether to integrate all of them or only some.
+- Hook into the global error handling of the application (middleware, exception handler, error hook, process-level handler), so that every unhandled error is reported once.
+- Keep the existing error behavior unchanged: status codes, responses, logging, re-raising.
+- Reporting must never break or slow down the application: send the request in the background or with a short timeout, ignore failures of the request itself, and never report errors raised while reporting.
+- Read the endpoint and the API key from environment variables, e.g. `WHATISWRONG_URL` and `WHATISWRONG_API_KEY`, and skip reporting when they are not set.
+
+## Examples
+
+Replace `<%= api_key %>` with the application's API key.
+<% api_docs_examples(endpoint, api_key).each do |name, (language, code)| %>
+
+### <%= name %>
+
+```<%= language %>
+<%= code.chomp %>
+```
+<% end %>

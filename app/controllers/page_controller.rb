@@ -1,4 +1,5 @@
 class PageController < ApplicationController
+  allow_unauthenticated_access only: :api_docs_markdown
   LEVELS = %w[error warning info].freeze
 
   # Dashboard periods: length and size of the chart buckets
@@ -40,6 +41,11 @@ class PageController < ApplicationController
   def api_docs
     @key = params[:key]
     @app_url = request.base_url
+  end
+
+  # Public, so that coding assistants can read it; never contains an API key
+  def api_docs_markdown
+    render :api_docs, formats: :md
   end
 
   private

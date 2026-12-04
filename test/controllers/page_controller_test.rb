@@ -70,4 +70,12 @@ class PageControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "abc123"
     assert_not_includes response.body, "YOUR_API_KEY"
   end
+
+  test "api docs show a prompt for AI assistants with endpoint and key" do
+    get api_docs_path(key: "abc123")
+    assert_response :success
+    assert_select "#ai-assistant pre", text: /PUT http:\/\/www\.example\.com\/api\/v1\/message.*"abc123"/m
+    assert_select "#ai-assistant pre", text: %r{http://www\.example\.com/docs/api\.md}
+    assert_select "a[href=?]", api_docs_markdown_path
+  end
 end

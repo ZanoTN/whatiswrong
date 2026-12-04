@@ -167,6 +167,12 @@ turbo-frame { display: block; }
 .card-toolbar { justify-content: flex-start; border-bottom: 1px solid var(--border); }
 .card-row + .card-row { border-top: 1px solid var(--border); }
 .card-body { padding: var(--space); display: grid; gap: var(--space); }
+
+/* Collapsible block at the bottom of a card (e.g. a long text to preview) */
+.disclosure { border-top: 1px solid var(--border); }
+.disclosure > summary { padding: var(--space-row) var(--space); color: var(--muted); cursor: pointer; }
+.disclosure > summary:hover { color: var(--text); }
+.disclosure > pre { max-height: 320px; white-space: pre-wrap; border-top: 1px solid var(--border); }
 .card-empty { padding: calc(var(--space) * 3) var(--space); text-align: center; color: var(--muted); }
 .card.danger { border-color: var(--color-error); }
 .card.danger .card-header h2 { color: var(--color-error); }
@@ -206,13 +212,18 @@ fieldset.field { border: 0; padding: 0; margin: 0; min-width: 0; }
 .labeled .input { width: auto; }
 
 /* Segmented control: radio buttons or links shown as one group */
-.segmented { display: inline-flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-.segmented > * { display: inline-flex; align-items: center; height: calc(var(--control-h) - 2px); padding: 0 10px; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
+/* Scrolls horizontally when it does not fit (e.g. many tabs on mobile) */
+.segmented { display: inline-flex; max-width: 100%; border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
+.segmented > * { flex-shrink: 0; white-space: nowrap; display: inline-flex; align-items: center; height: calc(var(--control-h) - 2px); padding: 0 10px; border-right: 1px solid var(--border); background: var(--surface); color: var(--muted); cursor: pointer; }
 .segmented > *:last-child { border-right: 0; }
 .segmented > *:hover { text-decoration: none; color: var(--text); }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented > :has(input:checked), .segmented > [aria-current] { background: var(--surface-2); color: var(--text); font-weight: 600; }
 .segmented > :has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* Variant that wraps onto more lines instead of scrolling (e.g. many tabs): separate buttons */
+.segmented.wrap { display: flex; flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+.segmented.wrap > * { border: 1px solid var(--border); border-radius: var(--radius); }
+.segmented.wrap > *:last-child { border-right: 1px solid var(--border); }
 
 /* Alerts: flash messages and form errors */
 .alert { padding: var(--space-row) var(--space); border-radius: var(--radius); background: var(--color-info-bg); color: var(--color-info); }
