@@ -17,3 +17,8 @@ it:
     work_in_progress: "L'applicazione è in fase di sviluppo, la funzionalità arriverà presto. ☺"
     not_readed: "Non letto"
     regenerate: "Rigenera"
+    copy: "Copia"
+    copied: "Copiato!"
+  views:
+    pagination:
+      truncate: "&hellip;"

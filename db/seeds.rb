@@ -13,10 +13,8 @@ if Setting.count.zero?
   Setting.generate_default
 end
 
-if App.system_app.nil?
-  puts "Creating default 'whatiswrong' App record..."
-  App.create(name: "WhatIsWrong")
-end
+# Creates the system app if missing
+App.system_app
 
 if ENV["DEMO_VERSION"] == "true"
   DemoService.run

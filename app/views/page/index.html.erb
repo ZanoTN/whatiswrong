@@ -1,38 +1,103 @@
-<div class="row row-deck g-4">
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-status-top bg-azure"></div>
-      <div class="card-body">
-        <h1 class="display-4">
-          <%= @message_count %>
-        </h1>
-        <h2 class="card-title"><%= Message.model_name.human(count: :many) %></h2>
-      </div>
+<%= render "layouts/breadcrumb", items: [ t("custom.dashboard.title") ] %>
+
+<div class="page-header">
+  <h1><%= t("custom.dashboard.title") %></h1>
+  <nav class="segmented" aria-label="<%= t("custom.dashboard.title") %>">
+    <% PageController::PERIODS.each_key do |period| %>
+      <%= link_to t("custom.dashboard.period_#{period}"), root_path(period: period), aria: { current: (period == @period ? "true" : nil) } %>
+    <% end %>
+  </nav>
+</div>
+
+<%# Key figures for the period; each one opens the filtered message list %>
+<div class="stats">
+  <%= link_to messages_path(q: @messages_filter.merge(level_eq: "error")), class: "card stat" do %>
+    <span class="stat-label"><%= t("custom.dashboard.errors") %></span>
+    <span class="stat-value text-error"><%= @stats[:errors] %></span>
+    <% if @stats[:previous_errors].positive? %>
+      <% change = ((@stats[:errors] - @stats[:previous_errors]) * 100.0 / @stats[:previous_errors]).round %>
+      <span class="small <%= change.positive? ? "text-error" : "text-success" %>">
+        <%= change.zero? ? t("custom.dashboard.no_change") : t("custom.dashboard.vs_previous", change: format("%+d%%", change)) %>
+      </span>
+    <% end %>
+  <% end %>
+  <%= link_to messages_path(q: @messages_filter.merge(level_eq: "warning")), class: "card stat" do %>
+    <span class="stat-label"><%= t("custom.dashboard.warnings") %></span>
+    <span class="stat-value text-warning"><%= @stats[:warnings] %></span>
+  <% end %>
+  <%= link_to messages_path(q: { readed_at_null: "1" }), class: "card stat" do %>
+    <span class="stat-label"><%= t("custom.dashboard.unread") %></span>
+    <span class="stat-value"><%= @stats[:unread] %></span>
+  <% end %>
+  <%= link_to apps_path, class: "card stat" do %>
+    <span class="stat-label"><%= t("custom.dashboard.active_apps") %></span>
+    <span class="stat-value"><%= @stats[:active_apps] %> <span class="muted small"><%= t("custom.dashboard.of_total", total: @stats[:total_apps]) %></span></span>
+  <% end %>
+</div>
+
+<section class="card">
+  <div class="card-header"><h2><%= t("custom.dashboard.messages_over_time") %></h2></div>
+  <div class="card-body">
+    <div id="graph"
+         data-controller="root-graph"
+         data-root-graph-theme-value="<%= @theme %>"
+         data-root-graph-data-value="<%= @graph_data.to_json %>">
     </div>
   </div>
-  <div class="col-md-6">
-    <div class="card">
-      <div class="card-status-top bg-azure"></div>
-      <div class="card-body">
-        <h1 class="display-4">
-          <%= @app_count %>
-        </h1>
-        <h2 class="card-title"><%= App.model_name.human(count: :many) %></h2>
-      </div>
-    </div>
-  </div>
-  <div class="col-md-12">
-    <div class="card">
-      <div class="card-status-top bg-azure"></div>
-      <div class="card-body">
-        <div class="position-relative"
-             id="graph"
-             data-controller="root-graph"
-             data-root-graph-target="graph"
-             data-root-graph-theme-value="<%= @theme %>"
-             data-root-graph-data-value='<%= @graph_data.to_json %>'>
-        </div>
-      </div>
-    </div>
-  </div>
+</section>
+
+<div class="cards">
+  <section class="card">
+    <div class="card-header"><h2><%= t("custom.dashboard.top_errors") %></h2></div>
+    <% if @top_errors.empty? %>
+      <p class="card-empty"><%= t("custom.dashboard.no_errors") %></p>
+    <% else %>
+      <table class="table">
+        <tbody>
+          <% @top_errors.each do |error| %>
+            <tr>
+              <td class="grow">
+                <%= link_to error[:message], messages_path(q: @messages_filter.merge(app_id_eq: error[:app_id], level_eq: "error", message_or_backtrace_or_context_i_cont: error[:message])),
+                            class: "row-link", title: error[:message] %>
+                <div class="muted small">
+                  <%= error[:app_name] %> ·
+                  <time datetime="<%= error[:last_at].iso8601 %>" title="<%= format_datetime(error[:last_at]) %>">
+                    <%= t("custom.message.time_ago", time: time_ago_in_words(error[:last_at])) %>
+                  </time>
+                </div>
+              </td>
+              <td class="shrink right"><span class="badge error"><%= error[:count] %></span></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2><%= t("custom.dashboard.top_apps") %></h2></div>
+    <% if @top_apps.empty? %>
+      <p class="card-empty"><%= t("custom.dashboard.no_messages") %></p>
+    <% else %>
+      <table class="table">
+        <tbody>
+          <% @top_apps.each do |app| %>
+            <tr>
+              <td class="grow">
+                <%= link_to app[:name], messages_path(q: @messages_filter.merge(app_id_eq: app[:app_id])), class: "row-link", title: app[:name] %>
+              </td>
+              <td class="shrink right">
+                <span class="badges">
+                  <% app[:counts].each do |level, count| %>
+                    <% next if count.zero? %>
+                    <span class="<%= level_class(level) %>" title="<%= level.humanize %>"><%= count %></span>
+                  <% end %>
+                </span>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
 </div>

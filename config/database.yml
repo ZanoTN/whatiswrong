@@ -19,6 +19,8 @@ test:
 
 production:
   <<: *default
+  # Must be >= Puma max threads (config/puma/production.rb)
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 6 } %>
   adapter: <%= ENV['DB_ADAPTER'] || 'postgresql' %>
   username: <%= ENV['DB_USERNAME'] %>
   password: <%= ENV['DB_PASSWORD'] %>

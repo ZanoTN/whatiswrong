@@ -1,4 +1,5 @@
 class ExternalApiController < ApplicationController
+  allow_unauthenticated_access
   skip_before_action :verify_authenticity_token, only: [:add_message_v1]
   before_action :set_app_by_api_key, only: [:add_message_v1]
 

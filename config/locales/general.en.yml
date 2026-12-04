@@ -17,3 +17,8 @@ en:
     work_in_progress: "The application is under development, this feature will be available soon. ☺"
     not_readed: "Not Read"
     regenerate: "Regenerate"
+    copy: "Copy"
+    copied: "Copied!"
+  views:
+    pagination:
+      truncate: "&hellip;"

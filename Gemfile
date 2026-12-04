@@ -18,7 +18,7 @@ gem "stimulus-rails"
 gem "jbuilder"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
-# gem "bcrypt", "~> 3.1.7"
+gem "bcrypt", "~> 3.1.7"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -38,32 +38,25 @@ gem "kamal", require: false
 gem "thruster", require: false
 
 # Use Active Storage variants [https://guides.rubyonrails.org/active_storage_overview.html#transforming-images]
-gem "image_processing", "~> 1.2"
-
-# Authentication
-gem "devise"
+gem "image_processing", "~> 2.2"
 
 # Pagination
 gem "kaminari"
+
+# Search and sorting of lists
+gem "ransack", "~> 6.1"
 
 # Postgres
 gem "pg"
 
 # i18n support
 gem "rails-i18n"
-gem "devise-i18n"
 
 # Web call
 gem "faraday"
 
-#  Delayed job backend
-gem "delayed_job_active_record"
-gem "delayed_job"
-
 # Random data
 gem "faker"
-
-gem "whenever"
 
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
@@ -77,8 +70,6 @@ group :development, :test do
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
-
-  gem "daemons"
 end
 
 group :development do

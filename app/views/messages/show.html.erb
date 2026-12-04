@@ -1,33 +1,49 @@
-<h2 class="page-title"><%= Message.model_name.human %>: <%= @message.id %></h2>
+<%= render "layouts/breadcrumb", items: [ [ Message.model_name.human(count: 2), @back_url ], "##{@message.id}" ] %>
 
-<div class="card mt-4" data-controller="highlight">
-  <div class="<%= card_top_class(@message) %>"></div>
-  <div class="card-body">
-    <div class="row g-3">
-      <div class="col-12 col-md-6 d-flex flex-column">
-        <p class="fw-bold mb-1"><%= Message.human_attribute_name(:level) %>:</p>
-        <p class="mb-0 <%= level_class(@message) %> me-auto"><%= @message.level %></p>
-      </div>
-
-      <div class="col-12 col-md-6 d-flex flex-column">
-        <p class="fw-bold mb-1"><%= Message.human_attribute_name(:occurred_at) %>:</p>
-        <p class="mb-0"><%= format_datetime(@message.occurred_at) %></p>
-      </div>
-
-      <div class="col-12 d-flex flex-column">
-        <p class="fw-bold mb-1"><%= Message.human_attribute_name(:message) %>:</p>
-        <p class="mb-0"><%= @message.message%></p>
-      </div>
-
-      <div class="col-12 d-flex flex-column">
-        <p class="fw-bold mb-1"><%= Message.human_attribute_name(:context) %>:</p>
-        <pre class="p-0"><code class="bg-body-tertiary text-body language-json"><%= raw format_json(@message.context) %></code></pre>
-      </div>
-
-      <div class="col-12 d-flex flex-column">
-        <p class="fw-bold mb-1"><%= Message.human_attribute_name(:backtrace) %>:</p>
-        <pre class="bg-body-tertiary text-body p-0"><code class="bg-body-tertiary text-body language-json"><%= @message.backtrace%></code></pre>
-      </div>
-    </div>
+<div class="page-header">
+  <h1 class="break"><%= @message.message %></h1>
+  <div class="actions">
+    <%= link_to t("custom.message.similar_messages", count: @similar_count),
+                messages_path(q: { app_id_eq: @message.app_id, message_or_backtrace_or_context_i_cont: @message.message }), class: "btn" %>
+    <%= button_to t("custom.message.mark_as_unread"), mark_as_unread_message_path(@message), method: :patch, class: "btn" %>
   </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2><%= t("custom.message.details") %></h2>
+    <span class="<%= level_class(@message) %>"><%= @message.level %></span>
+  </div>
+  <div class="card-body">
+    <dl class="details">
+      <dt><%= App.model_name.human %></dt>
+      <dd><%= link_to @message.app.name, messages_path(q: { app_id_eq: @message.app_id }) %></dd>
+      <dt><%= Message.human_attribute_name(:occurred_at) %></dt>
+      <dd>
+        <time datetime="<%= @message.occurred_at.iso8601 %>"><%= format_datetime(@message.occurred_at) %></time>
+        <span class="muted">(<%= t("custom.message.time_ago", time: time_ago_in_words(@message.occurred_at)) %>)</span>
+      </dd>
+      <dt><%= t("custom.message.received_at") %></dt>
+      <dd><%= format_datetime(@message.created_at) %></dd>
+    </dl>
+  </div>
+</section>
+
+<div class="cards" data-controller="highlight">
+  <% [ [ :backtrace, format_backtrace(@message.backtrace), "plaintext" ],
+       [ :context, format_json(@message.context), "json" ] ].each do |attribute, text, language| %>
+    <section class="card" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
+      <div class="card-header">
+        <h2><%= Message.human_attribute_name(attribute) %></h2>
+        <% if text.present? %>
+          <button type="button" class="btn sm" data-clipboard-target="button" data-action="clipboard#copy"><%= t("general.copy") %></button>
+        <% end %>
+      </div>
+      <% if text.present? %>
+        <pre><code class="language-<%= language %>" data-clipboard-target="source"><%= text %></code></pre>
+      <% else %>
+        <p class="card-empty"><%= t("custom.message.empty_field") %></p>
+      <% end %>
+    </section>
+  <% end %>
 </div>

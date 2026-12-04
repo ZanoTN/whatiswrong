@@ -18,6 +18,11 @@ class Setting < ApplicationRecord
 
   before_create :ensure_singleton_instance
 
+  # The singleton settings record, created with defaults if missing.
+  def self.current
+    first || create!
+  end
+
   def self.generate_default
     if Setting.count.zero?
       Rails.logger.info "Creating default Settings record..."

@@ -1,5 +1,4 @@
 class NotificationsController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_notification, only: [ :edit, :update, :destroy, :confirm_delete ]
 
   def new

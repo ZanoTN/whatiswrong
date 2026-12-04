@@ -22,6 +22,8 @@ it:
         password: "Password"
         password_confirmation: "Conferma Password"
         remember_me: "Ricordami"
+        current_password: "Password Attuale"
+        created_at: "Creato il"
       message:
         message: "Messaggio"
         context: "Contesto"

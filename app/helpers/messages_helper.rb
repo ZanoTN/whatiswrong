@@ -1,23 +1,17 @@
 module MessagesHelper
-  def level_class(message)
-    case message.level
-    when 'warning'
-      'badge bg-orange-lt text-orange-lt-fg text-uppercase'
-    when 'error'
-      'badge bg-red-lt text-red-lt-fg text-uppercase'
-    else
-      'badge bg-blue-lt text-blue-lt-fg text-uppercase'
-    end
+  # Backtraces often arrive as a JSON array of frames: show one frame per line
+  def format_backtrace(backtrace)
+    return "" if backtrace.blank?
+
+    parsed = JSON.parse(backtrace)
+    parsed.is_a?(Array) ? parsed.join("\n") : JSON.pretty_generate(parsed)
+  rescue JSON::ParserError
+    backtrace
   end
 
-  def card_top_class(message)
-    case message.level
-    when 'warning'
-      'card-status-top bg-warning'
-    when 'error'
-      'card-status-top bg-danger'
-    else
-      'card-status-top bg-info'
-    end
+  # CSS classes of the badge for a message level; accepts a Message or a level name
+  def level_class(message_or_level)
+    level = message_or_level.respond_to?(:level) ? message_or_level.level : message_or_level.to_s
+    "badge #{level.in?(%w[error warning]) ? level : "info"}"
   end
 end

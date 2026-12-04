@@ -1,13 +1,10 @@
 require "test_helper"
 
 class NotificationsControllerTest < ActionDispatch::IntegrationTest
-  test "should get edit" do
-    get notifications_edit_url
-    assert_response :success
-  end
+  setup { sign_in_as users(:admin) }
 
-  test "should get update" do
-    get notifications_update_url
+  test "should get new" do
+    get new_notification_path
     assert_response :success
   end
 end

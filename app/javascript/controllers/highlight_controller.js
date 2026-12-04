@@ -3,7 +3,8 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   async connect() {
     // 1️⃣ Carica CSS
-    this.loadCSS("https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/a11y-light.min.css")
+    const hljsTheme = document.documentElement.dataset.theme === "dark" ? "a11y-dark" : "a11y-light"
+    this.loadCSS(`https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/${hljsTheme}.min.css`)
 
     // 2️⃣ Carica JS in sequenza
     await this.loadScript("https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js")

@@ -14,11 +14,13 @@ export default class extends Controller {
           event.detail.visit(response.url, { action: "replace" });
         } else {
           event.target.innerHTML = `
-						<div class="bg-danger-100 p-4 rounded-md">
-							<p class="mb-0">
-								Ops! Something went wrong while loading the form.
-							</p>
-						</div>`;
+            <div class="modal small" data-controller="modal">
+              <div class="modal-backdrop"></div>
+              <section class="card" role="alertdialog" aria-modal="true">
+                <div class="card-body"><p class="alert error">Ops! Something went wrong while loading the form.</p></div>
+                <div class="card-footer"><button type="button" class="btn primary" data-action="modal#close">OK</button></div>
+              </section>
+            </div>`;
         }
       }
     });

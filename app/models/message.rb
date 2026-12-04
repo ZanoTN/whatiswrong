@@ -27,6 +27,14 @@ class Message < ApplicationRecord
   validates :message, presence: true
   validates :level, presence: true
 
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[ app_id backtrace context level message occurred_at readed_at ]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    []
+  end
+
   enum :level, {
     info: "info",
     warning: "warning",

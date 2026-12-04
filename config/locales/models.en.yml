@@ -22,6 +22,8 @@ en:
         password: "Password"
         password_confirmation: "Password Confirmation"
         remember_me: "Remember Me"
+        current_password: "Current Password"
+        created_at: "Created At"
       message:
         message: "Message"
         context: "Context"

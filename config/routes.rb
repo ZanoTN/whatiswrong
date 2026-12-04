@@ -17,10 +17,8 @@ Rails.application.routes.draw do
   get "docs/api", to: "page#api_docs", as: :api_docs
   get "confirm_logout", to: "page#confirm_logout", as: :confirm_logout
 
-  devise_for :users, controllers: {
-    registrations: "users/registrations",
-    sessions: "users/sessions"
-  }
+  resource :session, only: [ :new, :create, :destroy ]
+  resource :registration, only: [ :new, :create ]
 
   resources :apps do
     member do
@@ -33,17 +31,18 @@ Rails.application.routes.draw do
   resources :settings, only: [ :index ] do
     collection do
       patch "", to: "settings#update"
+      patch "password", to: "settings#update_password"
     end
   end
 
-  resources :users do
+  resources :messages, only: [ :show, :index ] do
     collection do
-      get "me", to: "users#me"
-      patch "me", to: "users#update_me"
+      patch "mark_as_read"
+    end
+    member do
+      patch "mark_as_unread"
     end
   end
-
-  resources :messages, only: [ :show, :index ]
 
   resources :notifications, only: [ :edit, :update, :new, :create, :destroy ] do
     member do

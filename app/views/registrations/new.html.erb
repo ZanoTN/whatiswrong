@@ -1,0 +1,33 @@
+<div class="auth-brand">
+  <img src="/icon.png" alt="" width="40" height="40">
+  <h1>WhatIsWrong</h1>
+  <p class="muted"><%= t("custom.auth.register_subtitle") %></p>
+</div>
+
+<%= form_with model: @user, url: registration_path, class: "card" do |f| %>
+  <div class="card-header"><h2><%= t("custom.auth.register") %></h2></div>
+
+  <div class="card-body">
+    <%= render "layouts/form_errors", model: @user %>
+
+    <div class="field wide">
+      <%= f.label :username %>
+      <%= f.text_field :username, required: true, autofocus: true, autocomplete: "username", autocapitalize: "none", spellcheck: false, class: "input" %>
+    </div>
+
+    <div class="field wide">
+      <%= f.label :password %>
+      <%= f.password_field :password, required: true, autocomplete: "new-password", class: "input", aria: { describedby: "password-help" } %>
+      <p class="help" id="password-help"><%= t("custom.auth.password_min_length", count: 8) %></p>
+    </div>
+
+    <div class="field wide">
+      <%= f.label :password_confirmation %>
+      <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input" %>
+    </div>
+  </div>
+
+  <div class="card-footer">
+    <%= f.button t("custom.auth.register"), type: "submit", name: nil, class: "btn primary block" %>
+  </div>
+<% end %>

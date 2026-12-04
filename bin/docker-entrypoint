@@ -1,0 +1,20 @@
+#!/bin/bash
+set -e
+
+# Load SECRET_KEY_BASE from the secrets volume, generating it on first boot
+SECRET_KEY_BASE_FILE="/rails/secrets/secret_key_base"
+
+if [ -f "$SECRET_KEY_BASE_FILE" ]; then
+  export SECRET_KEY_BASE=$(cat "$SECRET_KEY_BASE_FILE")
+else
+  export SECRET_KEY_BASE=$(bundle exec rails secret)
+  echo "$SECRET_KEY_BASE" > "$SECRET_KEY_BASE_FILE"
+fi
+
+# Prepare the database and seed data
+bundle exec rails db:prepare
+bundle exec rails db:seed
+
+# Start Puma (Solid Queue always runs inside it, see config/puma/production.rb).
+# exec makes Puma PID 1 so it receives Docker's stop signal directly.
+exec bundle exec puma -C config/puma/production.rb

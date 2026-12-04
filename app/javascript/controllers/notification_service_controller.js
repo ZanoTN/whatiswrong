@@ -15,16 +15,9 @@ export default class extends Controller {
   toggleServiceForm() {
     const selectedService = this.serviceFormInputTarget.value;
 
-    // Hide all service specific fields by class *-fields
-    const serviceFields = this.element.querySelectorAll("[class$='-fields']");
-    serviceFields.forEach((field) => {
-      field.style.display = "none";
-    });
-
-    // Show the selected service fields
-    const selectedFields = this.element.querySelectorAll(`.${selectedService}-fields`);
-    selectedFields.forEach((field) => {
-      field.style.display = "block";
+    // Show only the fields of the selected service (blocks with class "<service>-fields")
+    this.element.querySelectorAll("[class$='-fields']").forEach((field) => {
+      field.hidden = !field.classList.contains(`${selectedService}-fields`);
     });
   }
 }

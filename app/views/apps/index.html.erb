@@ -1,42 +1,91 @@
-<h2 class="page-title"><%= App.model_name.human(count: :many) %></h2>
+<%= render "layouts/breadcrumb", items: [ App.model_name.human(count: :many) ] %>
 
-<div class="card mt-4">
-  <div class="card-status-top bg-azure"></div>
-
-  <div class="card-header">
-    <div class="d-flex gap-2 flex-column flex-md-row justify-content-end overflow-y-auto ms-auto w-100">
-      <%= link_to t("general.new"), new_app_path, class: 'btn btn-azure', data: { turbo_frame: "modal" } %>
-      <%= form_with url: apps_path, method: :get, local: true do %>
-        <div class="input-icon w-100 w-md-auto mt-3 mt-md-auto">
-          <span class="input-icon-addon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
-          </span>
-          <%= text_field_tag :search, params[:search], class: 'form-control', placeholder: t("general.search") %>
-        </div>
-      <% end %>
-    </div>
-  </div>
-
-  <div class="table-responsive">
-    <table class="table table-vcenter card-table">
-      <thead>
-      <tr>
-        <th><%= App.human_attribute_name(:name) %></th>
-        <th></th>
-      </tr>
-      </thead>
-      <tbody>
-        <% @apps.each_with_index do |app, index| %>
-          <tr>
-            <td><%= app.name %></td>
-            <td class="text-end">
-              <%= link_to t("general.edit"), edit_app_path(app.id), class: "link link-primary#{' disabled' if app.system_app?}", data: { turbo_frame: "modal" } %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+<div class="page-header">
+  <h1><%= App.model_name.human(count: :many) %></h1>
+  <%= link_to t("custom.app.new_app"), new_app_path, class: "btn primary", data: { turbo_frame: "modal" } %>
 </div>
 
-<%= paginate @apps, window: 2 %>
+<section class="card">
+  <%# Search: applied while typing; only the list below is reloaded %>
+  <%= search_form_for @search, html: { class: "card-toolbar",
+                     data: { controller: "auto-submit", turbo_frame: "apps_list", turbo_action: "advance" } } do |f| %>
+    <div class="search" style="flex-grow: 0; flex-basis: 280px">
+      <%= icon(:search, size: 14) %>
+      <%= f.search_field :name_i_cont, class: "input", placeholder: t("general.search"),
+                           aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "apps_list", data: { turbo_action: "advance" } do %>
+    <div class="card-header">
+      <h2><%= t("custom.app.count", count: @apps.total_count) %></h2>
+    </div>
+
+    <% if @apps.empty? %>
+      <p class="card-empty"><%= t("custom.app.no_apps") %></p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= sort_link @search, :name %></th>
+              <th class="shrink"><%= t("custom.app.messages_last_30_days") %></th>
+              <th class="shrink hide-mobile"><%= t("custom.app.unread") %></th>
+              <th class="shrink hide-mobile"><%= sort_link @search, :last_used_at, default_order: :desc %></th>
+              <th class="shrink"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @apps.each do |app| %>
+              <% levels = Message.levels.keys.reverse.filter_map { |level| (count = @level_counts[[ app.id, level ]]) && [ level, count ] } %>
+              <tr>
+                <td>
+                  <strong><%= app.name %></strong>
+                  <% if app.system_app? %><span class="badge"><%= t("custom.app.system_app") %></span><% end %>
+                </td>
+                <td class="shrink">
+                  <% if levels.any? %>
+                    <span class="badges">
+                      <% levels.each do |level, count| %>
+                        <%= link_to count, messages_path(q: { app_id_eq: app.id, level_eq: level }),
+                                    class: level_class(level), title: level.humanize, data: { turbo_frame: "_top" } %>
+                      <% end %>
+                    </span>
+                  <% else %>
+                    <span class="muted">0</span>
+                  <% end %>
+                </td>
+                <td class="shrink hide-mobile">
+                  <% if (unread = @unread_counts[app.id]) %>
+                    <%= link_to unread, messages_path(q: { app_id_eq: app.id, readed_at_null: "1" }), data: { turbo_frame: "_top" } %>
+                  <% else %>
+                    <span class="muted">0</span>
+                  <% end %>
+                </td>
+                <td class="shrink muted hide-mobile">
+                  <% if app.last_used_at %>
+                    <time datetime="<%= app.last_used_at.iso8601 %>" title="<%= format_datetime(app.last_used_at) %>">
+                      <%= t("custom.message.time_ago", time: time_ago_in_words(app.last_used_at)) %>
+                    </time>
+                  <% else %>
+                    <%= t("general.never_used") %>
+                  <% end %>
+                </td>
+                <td class="shrink right">
+                  <%= link_to t("custom.app.view_messages"), messages_path(q: { app_id_eq: app.id }), class: "btn sm", data: { turbo_frame: "_top" } %>
+                  <% unless app.system_app? %>
+                    <%= link_to t("general.edit"), edit_app_path(app.id), class: "btn sm", data: { turbo_frame: "_top" } %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @apps.total_pages > 1 %>
+      <div class="card-footer"><%= paginate @apps, window: 2 %></div>
+    <% end %>
+  <% end %>
+</section>

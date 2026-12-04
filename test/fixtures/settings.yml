@@ -14,8 +14,9 @@
 #  created_at    :datetime         not null
 #  updated_at    :datetime         not null
 #
-one: {}
 # column: value
 #
-two: {}
 # column: value
+default:
+  default_theme: dark
+  language: en

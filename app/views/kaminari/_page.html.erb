@@ -1,16 +1,6 @@
-<%# Link showing page number
-  - available local variables
-    page:          a page object for "this" page
-    url:           url to this page
-    current_page:  a page object for the currently displayed page
-    total_pages:   total number of pages
-    per_page:      number of items to fetch per page
-    remote:        data-remote
--%>
-<span class="page-item <%= "active" if page.current? %>">
-  <% if page.current? %>
-    <span class="page-link"><%= page.number %></span>
-  <% else  %>
-    <%= link_to page.number, url, {remote: remote, rel: page.rel, class: "page-link"} %>
-  <% end %>
-</span>
+<%# Kaminari page number: page, url, current_page, total_pages, per_page, remote -%>
+<% if page.current? %>
+  <span class="btn sm current" aria-current="page"><%= page.number %></span>
+<% else %>
+  <%= link_to page.number, url, remote: remote, rel: page.rel, class: "btn sm" %>
+<% end %>

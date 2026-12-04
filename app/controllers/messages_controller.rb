@@ -1,46 +1,58 @@
 class MessagesController < ApplicationController
-  before_action :authenticate_user!
+  # Filters accepted from the list form and from links (dashboard, apps, detail page)
+  SEARCH_FIELDS = %i[
+    app_id_eq level_eq readed_at_null occurred_at_gteq occurred_at_lteq_end_of_day
+    message_or_backtrace_or_context_i_cont s
+  ].freeze
 
   def index
-    @apps = App.all
-
-    @messages = Message.includes([ :app ]).order(occurred_at: :desc).joins(:app)
-
-    if params[:app_id].present?
-      @messages = @messages.where(app_id: params[:app_id])
-    end
-
-    if params[:level].present?
-      @messages = @messages.where(level: params[:level])
-    end
-
-    if params[:occurred_at_start].present?
-      date = DateTime.parse(params[:occurred_at_start]) rescue nil
-      @messages = @messages.where("occurred_at >= ?", date.beginning_of_day) if date
-    end
-
-    if params[:occurred_at_end].present?
-      date = DateTime.parse(params[:occurred_at_end]) rescue nil
-      @messages = @messages.where("occurred_at <= ?", date.end_of_day) if date
-    end
-
-    if params[:search].present?
-      search = "%#{params[:search].to_s.downcase}%"
-      @messages = @messages.where("LOWER(message) LIKE ? OR LOWER(backtrace) LIKE ? OR LOWER(context) LIKE ?", search, search, search)
-    end
-
-    @messages = @messages.page(params[:page]).per(20)
+    @apps = App.order(:name)
+    @search = message_search
+    @search.sorts = "occurred_at desc" if @search.sorts.empty?
+    @messages = @search.result.includes(:app).page(params[:page]).per(25)
   end
 
   def show
     @message = Message.find_by(id: params[:id])
     if @message.nil?
       redirect_to messages_path, alert: t("custom.message.message.message_not_found")
+      return
     end
 
-    if @message.readed_at.nil?
-      @message.readed_at = Time.current
-      @message.save
-    end
+    @message.update(readed_at: Time.current) if @message.readed_at.nil?
+
+    @back_url = back_to_list_url
+    @similar_count = Message.where(app_id: @message.app_id, message: @message.message, occurred_at: 30.days.ago..).count
+  end
+
+  def mark_as_unread
+    message = Message.find_by(id: params[:id])
+    message&.update(readed_at: nil)
+    redirect_to messages_path, notice: t("custom.message.message.marked_as_unread")
+  end
+
+  # Marks as read every unread message matching the current filters
+  def mark_as_read
+    count = message_search.result.unscope(:order).where(readed_at: nil).update_all(readed_at: Time.current)
+    redirect_to messages_path(q: search_params.presence), notice: t("custom.message.message.marked_as_read", count: count)
+  end
+
+  private
+
+  # Ransack filters (q[...]); blank values are dropped
+  def search_params
+    params.fetch(:q, {}).permit(*SEARCH_FIELDS).to_h.compact_blank
+  end
+
+  def message_search
+    Message.ransack(search_params)
+  end
+
+  # The list the user came from, with its filters; the plain list otherwise
+  def back_to_list_url
+    referer = URI.parse(request.referer.to_s)
+    referer.path == messages_path ? referer.request_uri : messages_path
+  rescue URI::InvalidURIError
+    messages_path
   end
 end

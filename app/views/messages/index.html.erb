@@ -1,84 +1,87 @@
-<h2 class="page-title"><%= Message.model_name.human(count: 2) %></h2>
+<%= render "layouts/breadcrumb", items: [ Message.model_name.human(count: 2) ] %>
 
-<div class="card mt-4">
-  <div class="card-status-top bg-azure"></div>
-
-  <div class="card-header">
-    <%= form_with url: messages_path, method: :get, local: true, class: "w-100" do |f| %>
-      <div class="d-flex gap-2 flex-column flex-md-row justify-content-between overflow-y-auto">
-        <div class="d-flex gap-2 flex-column flex-md-row align-items-end">
-          <div class="form-group w-100 w-md-auto">
-            <%= f.label :occurred_at_start, t("custom.message.occurred_at_start"), class: 'form-label-small' %>
-            <%= f.date_field :occurred_at_start, value: params[:occurred_at_start], class: 'form-control form-control-sm' %>
-          </div>
-
-          <div class="form-group w-100 w-md-auto">
-            <%= f.label :occurred_at_end, t("custom.message.occurred_at_end"), class: 'form-label-small' %>
-            <%= f.date_field :occurred_at_end, value: params[:occurred_at_end], class: 'form-control form-control-sm' %>
-          </div>
-
-          <div class="form-group w-100 w-md-auto">
-            <%= f.label :app_id, App.model_name.human(), class: 'form-label-small' %>
-            <%= f.select :app_id, options_from_collection_for_select(@apps, :id, :name, params[:app_id]), { include_blank: t("custom.app.all_apps") }, class: 'form-select form-select-sm' %>
-          </div>
-
-          <div class="form-group w-100 w-md-auto">
-            <%= f.label :level, Message.human_attribute_name(:level), class: 'form-label-small' %>
-            <%= f.select :level, options_for_select([[t("custom.message.all_levels"), ''], ['Error', 'error'], ['Warning', 'warning'], ['Info', 'info']], params[:level]), {}, class: 'form-select form-select-sm' %>
-          </div>
-
-          <div class="form-group w-100 w-md-auto">
-            <%= f.submit t("general.filter"), class: 'btn btn-azure w-100 w-md-auto' %>
-          </div>
-        </div>
-        <div class="d-flex flex-column flex-md-row gap-2 align-items-end mt-3 mt-md-auto">
-          <div class="input-icon w-100 w-md-auto">
-            <span class="input-icon-addon">
-              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icon-tabler-search"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M10 10m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /><path d="M21 21l-6 -6" /></svg>
-            </span>
-            <%= text_field_tag :search, params[:search], class: 'form-control', placeholder: t("general.search") %>
-          </div>
-        </div>
-      </div>
-    <% end %>
-  </div>
-
-  <div class="table-responsive">
-    <table class="table table-vcenter card-table">
-      <thead>
-        <tr>
-          <th style="min-width: 230px;"><%= Message.human_attribute_name(:occurred_at) %></th>
-          <th><%= App.model_name.human %></th>
-          <th><%= Message.human_attribute_name(:level) %></th>
-          <th><%= Message.human_attribute_name(:message) %></th>
-          <th></th>
-        </tr>
-      </thead>
-      <tbody>
-        <% @messages.each_with_index do |message, index| %>
-          <tr>
-            <td>
-              <%= format_datetime(message.occurred_at) %></td>
-            <td>
-              <%= link_to message.app.name, edit_app_path(message.app), class: "link link-primary#{' disabled' if message.app.system_app?}" %>
-            <td>
-              <span class="<%= level_class(message) %>">
-                <%= message.level %>
-              </span>
-            </td>
-            <td>
-              <% if message.readed_at.nil? %>
-                <span class="badge bg-azure-lt text-azure-lt-fg me-1"><%= t("general.not_readed") %></span>
-              <% end %>
-              <%= message.message %></td>
-            <td class="text-end">
-              <%= link_to t("general.view"), message_path(message), class: 'link' %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
+<div class="page-header">
+  <h1><%= Message.model_name.human(count: 2) %></h1>
 </div>
 
-<%= paginate @messages, window: 2 %>
+<section class="card">
+  <%# Filters: applied as soon as they change; only the list below is reloaded %>
+  <%= search_form_for @search, html: { class: "card-toolbar",
+                     data: { controller: "auto-submit", action: "change->auto-submit#submit", turbo_frame: "messages_list", turbo_action: "advance" } } do |f| %>
+    <div class="segmented" role="radiogroup" aria-label="<%= Message.human_attribute_name(:level) %>">
+      <% [ [ "", t("custom.message.all_levels") ], *Message.levels.keys.reverse.map { |level| [ level, level.humanize ] } ].each do |value, label| %>
+        <label><%= f.radio_button :level_eq, value %><%= label %></label>
+      <% end %>
+    </div>
+
+    <label class="check">
+      <%= f.check_box :readed_at_null, {}, "1", nil %>
+      <%= t("custom.message.unread_only") %>
+    </label>
+
+    <div class="search">
+      <%= icon(:search, size: 14) %>
+      <%= f.search_field :message_or_backtrace_or_context_i_cont, class: "input", placeholder: t("general.search"),
+                           aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>
+    </div>
+
+    <%= f.select :app_id_eq, options_from_collection_for_select(@apps, :id, :name, @search.app_id_eq),
+                 { include_blank: t("custom.app.all_apps") }, class: "input", style: "width: auto", aria: { label: App.model_name.human } %>
+
+    <label class="labeled"><%= t("custom.message.occurred_at_start") %> <%= f.date_field :occurred_at_gteq, class: "input" %></label>
+    <label class="labeled"><%= t("custom.message.occurred_at_end") %> <%= f.date_field :occurred_at_lteq_end_of_day, class: "input" %></label>
+  <% end %>
+
+  <%= turbo_frame_tag "messages_list", data: { turbo_action: "advance" } do %>
+    <div class="card-header">
+      <h2>
+        <%= t("custom.message.count", count: @messages.total_count) %>
+        <% if @search.conditions.any? %>
+          <%= link_to t("custom.message.reset_filters"), messages_path, class: "small", style: "margin-left: 8px; font-weight: 400", data: { turbo_frame: "_top" } %>
+        <% end %>
+      </h2>
+      <%= button_to t("custom.message.mark_as_read"), mark_as_read_messages_path,
+                    method: :patch, class: "btn sm",
+                    params: { q: request.query_parameters["q"] }.compact,
+                    form: { data: { turbo_frame: "_top" } } %>
+    </div>
+
+    <% if @messages.empty? %>
+      <p class="card-empty"><%= t("custom.message.no_messages") %></p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="shrink"><%= sort_link @search, :level %></th>
+              <th><%= sort_link @search, :message %></th>
+              <th class="shrink hide-mobile"><%= App.model_name.human %></th>
+              <th class="shrink right"><%= sort_link @search, :occurred_at, default_order: :desc %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @messages.each do |message| %>
+              <tr class="<%= "unread" unless message.readed? %>">
+                <td class="shrink"><span class="<%= level_class(message) %>"><%= message.level %></span></td>
+                <td class="grow">
+                  <% unless message.readed? %><span class="dot" aria-hidden="true"></span><% end %>
+                  <%= link_to message.message, message_path(message), class: "row-link", title: message.message, data: { turbo_frame: "_top" } %>
+                </td>
+                <td class="shrink muted hide-mobile"><%= message.app.name %></td>
+                <td class="shrink muted right">
+                  <time datetime="<%= message.occurred_at.iso8601 %>" title="<%= format_datetime(message.occurred_at) %>">
+                    <%= t("custom.message.time_ago", time: time_ago_in_words(message.occurred_at)) %>
+                  </time>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @messages.total_pages > 1 %>
+      <div class="card-footer"><%= paginate @messages, window: 2 %></div>
+    <% end %>
+  <% end %>
+</section>

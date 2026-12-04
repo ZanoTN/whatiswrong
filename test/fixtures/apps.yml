@@ -20,8 +20,6 @@
 #  index_apps_on_api_key  (api_key) UNIQUE
 #  index_apps_on_name     (name) UNIQUE
 #
-one: {}
 # column: value
 #
-two: {}
 # column: value

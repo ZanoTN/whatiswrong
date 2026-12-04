@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html class="bg-body" data-bs-theme="<%= @theme %>">
+<html lang="<%= I18n.locale %>" data-theme="<%= @theme %>">
   <head>
     <title><%= content_for(:title) || "WhatIsWrong" %></title>
 
     <%# Prevent search engines from indexing the site %>
     <meta name="robots" content="noindex, nofollow">
 
+    <meta name="theme" content="<%= @theme %>">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="Whatiswrong">
@@ -15,31 +16,36 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
-    <%= stylesheet_link_tag "application", "data-turbo-track": "reload", media: "all" %>
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
-
-    <%= stylesheet_link_tag "tabler.min", media: "all", "data-turbo-track": "reload" %>
-    <%= javascript_include_tag "tabler.min", defer: true %>
   </head>
 
-  <body data-bs-theme="<%= @theme %>">
-    <%= render "layouts/navbar" %>
-    <%= render "layouts/toast" %>
+  <body>
+    <%= render "layouts/demo_banner" %>
 
-    <main class="container-xxl py-4 overflow-x-hidden">
-      <%= yield %>
-    </main>
+    <% if authenticated? %>
+      <div class="shell">
+        <%= render "layouts/navbar" %>
 
-    <%= render "layouts/footer" %>
+        <div class="main">
+          <main class="page <%= content_for(:page_class) %>">
+            <%= render "layouts/flash" %>
+            <%= yield %>
+          </main>
+
+          <%= render "layouts/footer" %>
+        </div>
+      </div>
+    <% else %>
+      <main class="auth">
+        <%= render "layouts/flash" %>
+        <%= yield %>
+      </main>
+    <% end %>
 
     <%= turbo_frame_tag "modal" %>
-
     <%= turbo_frame_tag "confirm_modal" %>
   </body>
 </html>

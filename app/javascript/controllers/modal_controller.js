@@ -12,10 +12,17 @@ export default class extends Controller {
       }
     };
     document.addEventListener("keydown", this.escapeListener);
+
+    // Lock page scroll while a modal is open (see application.css)
+    document.documentElement.classList.add("modal-is-open");
   }
 
   disconnect() {
     document.removeEventListener("keydown", this.escapeListener);
+
+    if (!document.querySelector(".modal")) {
+      document.documentElement.classList.remove("modal-is-open");
+    }
   }
 
   close() {

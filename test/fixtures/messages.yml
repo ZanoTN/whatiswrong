@@ -27,8 +27,6 @@
 #
 #  fk_rails_...  (app_id => apps.id)
 #
-one: {}
 # column: value
 #
-two: {}
 # column: value

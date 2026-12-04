@@ -1,0 +1,13 @@
+<%# Breadcrumb trail. Locals: items: [ [ label, path ], ..., label_of_current_page ] %>
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <ol>
+    <li><%= link_to "WhatIsWrong", root_path %></li>
+    <% items.each do |item| %>
+      <% if item.is_a?(Array) %>
+        <li><%= link_to item.first, item.last %></li>
+      <% else %>
+        <li><span aria-current="page"><%= item %></span></li>
+      <% end %>
+    <% end %>
+  </ol>
+</nav>

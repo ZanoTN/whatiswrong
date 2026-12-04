@@ -1,0 +1,120 @@
+<% content_for :page_class, "narrow" %>
+<%= render "layouts/breadcrumb", items: [ [ App.model_name.human(count: :many), apps_path ], @app.name_was ] %>
+
+<div class="page-header">
+  <div>
+    <h1><%= @app.name_was %></h1>
+    <p>
+      <%= App.human_attribute_name(:last_used_at) %>:
+      <% if @app.last_used_at %>
+        <time datetime="<%= @app.last_used_at.iso8601 %>" title="<%= format_datetime(@app.last_used_at) %>">
+          <%= t("custom.message.time_ago", time: time_ago_in_words(@app.last_used_at)) %>
+        </time>
+      <% else %>
+        <%= t("general.never_used") %>
+      <% end %>
+    </p>
+  </div>
+  <%= link_to t("custom.app.view_messages"), messages_path(q: { app_id_eq: @app.id }), class: "btn" %>
+</div>
+
+<%= render "layouts/form_errors", model: @app %>
+
+<%# General: name %>
+<section class="card" id="general">
+  <div class="card-header"><h2><%= t("custom.app.general") %></h2></div>
+  <%= form_with(model: @app) do |form| %>
+    <div class="card-body">
+      <div class="field">
+        <%= form.label :name %>
+        <%= form.text_field :name, required: true, class: "input", aria: { invalid: (@app.errors[:name].any? || nil) } %>
+      </div>
+    </div>
+    <div class="card-footer">
+      <%= form.button t("general.save"), type: "submit", name: nil, class: "btn primary" %>
+    </div>
+  <% end %>
+</section>
+
+<%# API key: read-only, can be copied (regenerating it is in the danger zone) %>
+<section class="card" id="api-key">
+  <div class="card-header"><h2><%= App.human_attribute_name(:api_key) %></h2></div>
+  <div class="card-body">
+    <div class="field wide">
+      <div class="input-group" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
+        <input class="input mono" type="text" value="<%= @app.api_key %>" readonly
+               aria-label="<%= App.human_attribute_name(:api_key) %>" data-clipboard-target="source">
+        <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy"><%= t("general.copy") %></button>
+      </div>
+      <p class="help"><%= link_to t("custom.app.how_to_use_api_key"), api_docs_path(key: @app.api_key), target: "_blank" %></p>
+    </div>
+  </div>
+</section>
+
+<%# Notifications: which levels each notification service receives %>
+<section class="card" id="notifications">
+  <div class="card-header"><h2><%= t("custom.notification.manage_notification_services") %></h2></div>
+
+  <% if @app.app_notifications.any? %>
+    <%= form_with(model: @app) do |form| %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= Notification.model_name.human %></th>
+              <% %i[level_error level_warning level_info].each do |level| %>
+                <th class="shrink center"><%= t("activerecord.attributes.app_notification.#{level}") %></th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <%= form.fields_for :app_notifications do |notification_form| %>
+              <% notification = notification_form.object.notification %>
+              <tr>
+                <td>
+                  <%= notification.name %>
+                  <span class="muted small"><%= notification.service.humanize %></span>
+                  <%= notification_form.hidden_field :id %>
+                </td>
+                <% %i[level_error level_warning level_info].each do |level| %>
+                  <td class="shrink center">
+                    <%= notification_form.check_box level, aria: { label: "#{notification.name} – #{t("activerecord.attributes.app_notification.#{level}")}" } %>
+                  </td>
+                <% end %>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer">
+        <%= form.button t("general.save"), type: "submit", name: nil, class: "btn primary" %>
+      </div>
+    <% end %>
+  <% else %>
+    <p class="card-empty">
+      <%= t("custom.app.no_notification_service") %> ·
+      <%= link_to t("custom.notification.new_notification"), settings_path(anchor: "notifications") %>
+    </p>
+  <% end %>
+</section>
+
+<%# Danger zone: irreversible actions, each one asks for confirmation %>
+<section class="card danger" id="danger-zone">
+  <div class="card-header"><h2><%= t("custom.app.danger_zone") %></h2></div>
+  <div class="card-row">
+    <div>
+      <strong><%= t("custom.app.regenerate_api_key") %></strong>
+      <p class="muted small"><%= t("custom.app.regenerate_api_key_help") %></p>
+    </div>
+    <%= link_to t("custom.app.regenerate_api_key"), confirm_regenerate_api_key_app_path(@app),
+                class: "btn sm danger", data: { turbo_frame: "confirm_modal" } %>
+  </div>
+  <div class="card-row">
+    <div>
+      <strong><%= t("custom.app.delete_app") %></strong>
+      <p class="muted small"><%= t("custom.app.delete_app_help") %></p>
+    </div>
+    <%= link_to t("custom.app.delete_app"), confirm_destroy_app_path(@app),
+                class: "btn sm danger", data: { turbo_frame: "confirm_modal" } %>
+  </div>
+</section>

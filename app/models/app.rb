@@ -24,6 +24,14 @@ class App < ApplicationRecord
 
   before_create :generate_api_key
 
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[ name last_used_at ]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    []
+  end
+
   after_create do
     # Create default notifications for the app
     Notification.all.each do |notification|
@@ -39,7 +47,8 @@ class App < ApplicationRecord
     name == "WhatIsWrong"
   end
 
+  # The app that collects this application's own errors, created if missing.
   def self.system_app
-    find_by(name: "WhatIsWrong")
+    find_or_create_by!(name: "WhatIsWrong")
   end
 end
