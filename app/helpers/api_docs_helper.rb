@@ -452,6 +452,7 @@ module ApiDocsHelper
 
       WhatIsWrong collects error messages from applications over HTTP. Every unhandled error or exception of this project must be sent to it.
       Full API documentation, with examples for several languages and frameworks: #{docs_url}
+      If you cannot open that URL (network restrictions, authentication, or no web access), do not guess: ask me to paste the text of that Markdown documentation directly into the chat, and wait for it.
 
       ## API
       - Request: PUT #{endpoint}
