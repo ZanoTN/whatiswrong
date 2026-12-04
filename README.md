@@ -62,7 +62,7 @@ docker compose -f <your-chosen-docker-compose-file.yml> up -d
 
 Notes:
 
-- The `secrets` volume keeps the generated session key: do not delete it, or every user is logged out.
+- The `secrets` volume keeps the generated `SECRET_KEY_BASE`: do not delete it. Besides signing sessions, it encrypts the backtrace and context of every message in the database: without it they can no longer be read.
 - The bundled PostgreSQL is pinned to a major version (`POSTGRES_VERSION`, default `18`): a new major cannot read the existing data, so upgrade it by hand (dump and restore).
 - SQLite: back up by copying the `storage` volume while the app is stopped (`docker compose stop web`). There is no automatic migration between SQLite and PostgreSQL.
 - The "App only" files connect to `host.docker.internal` (the machine running Docker) by default: set `DB_HOST` for another server.
@@ -73,7 +73,7 @@ Notes:
 | --- | --- |
 | `APP_HOST` | Public address of the application, used for the links in notifications (Telegram, Discord, email). A URL like `https://errors.example.com` or a host like `192.168.1.10:8085` (without a scheme, `http` is used, or `https` when `force_ssl` is on). Without it, notifications are sent without the link (email) or fail (Telegram, Discord). |
 | `DB_*` | Database connection (`DB_ADAPTER`, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`). With `DB_ADAPTER=sqlite3` only `DB_PATH` is used (default `storage/production.sqlite3`). |
-| `SECRET_KEY_BASE` | Optional. Without it, a key is generated on first start and stored in the `secrets` volume. |
+| `SECRET_KEY_BASE` | Optional. Without it, a key is generated on first start and stored in the `secrets` volume. Also encrypts message backtraces and contexts: never change it once set. |
 | `RAILS_MAX_THREADS` | Optional. Puma threads (default `6`), also the database pool size. |
 | `RAILS_LOG_LEVEL` | Optional. Default `info`. |
 

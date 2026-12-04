@@ -4,7 +4,7 @@
   <h1 class="break"><%= @message.message %></h1>
   <div class="actions">
     <%= link_to t("custom.message.similar_messages", count: @similar_count),
-                messages_path(q: { app_id_eq: @message.app_id, message_or_backtrace_or_context_i_cont: @message.message }), class: "btn" %>
+                messages_path(q: { app_id_eq: @message.app_id, message_i_cont: @message.message }), class: "btn" %>
     <%= button_to t("custom.message.mark_as_unread"), mark_as_unread_message_path(@message), method: :patch, class: "btn" %>
   </div>
 </div>
@@ -29,9 +29,9 @@
   </div>
 </section>
 
-<div class="cards" data-controller="highlight">
-  <% [ [ :backtrace, format_backtrace(@message.backtrace), "plaintext" ],
-       [ :context, format_json(@message.context), "json" ] ].each do |attribute, text, language| %>
+<div class="cards">
+  <% [ [ :backtrace, highlight_backtrace(@message.backtrace) ],
+       [ :context, highlight_context(@message.context) ] ].each do |attribute, text| %>
     <section class="card" data-controller="clipboard" data-clipboard-copied-label-value="<%= t("general.copied") %>">
       <div class="card-header">
         <h2><%= Message.human_attribute_name(attribute) %></h2>
@@ -40,7 +40,7 @@
         <% end %>
       </div>
       <% if text.present? %>
-        <pre><code class="language-<%= language %>" data-clipboard-target="source"><%= text %></code></pre>
+        <pre class="code"><code data-clipboard-target="source"><%= text %></code></pre>
       <% else %>
         <p class="card-empty"><%= t("custom.message.empty_field") %></p>
       <% end %>

@@ -55,4 +55,7 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.active_job.queue_adapter = :test
+
+  # Fixtures hold plain text: encrypt the encrypted attributes when loading them.
+  config.active_record.encryption.encrypt_fixtures = true
 end

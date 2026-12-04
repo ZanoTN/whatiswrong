@@ -21,7 +21,7 @@
 
     <div class="search">
       <%= icon(:search, size: 14) %>
-      <%= f.search_field :message_or_backtrace_or_context_i_cont, class: "input", placeholder: t("general.search"),
+      <%= f.search_field :message_i_cont, class: "input", placeholder: t("general.search"),
                            aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>
     </div>
 

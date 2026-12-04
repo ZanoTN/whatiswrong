@@ -50,6 +50,13 @@
   --color-success: #1a7f37;
   --color-success-bg: #e6f4ea;
 
+  --code-keyword: #8a3fb8;   /* syntax highlighting (pre.code) and backtraces */
+  --code-string: #1a7f37;
+  --code-number: #b04a00;    /* numbers, constants, line numbers */
+  --code-name: #0b5cd5;      /* functions, classes, backtrace methods */
+  --code-key: #8f2d56;       /* JSON keys, attributes, labels */
+  --code-comment: var(--muted);
+
   color-scheme: light;
 }
 
@@ -74,6 +81,12 @@
   --color-success: #6fd08c;
   --color-success-bg: #173022;
 
+  --code-keyword: #d2a8ff;
+  --code-string: #7ee2a0;
+  --code-number: #f2b55c;
+  --code-name: #8ab4ff;
+  --code-key: #ff9bc4;
+
   color-scheme: dark;
 }
 
@@ -88,7 +101,6 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 code, pre { font-family: var(--font-mono); font-size: .92em; }
 pre { margin: 0; padding: var(--space); overflow: auto; background: var(--surface-2); line-height: 1.55; }
-pre code.hljs { padding: 0; background: transparent; }
 hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
 svg.icon { flex: none; }
 turbo-frame { display: block; }
@@ -239,6 +251,17 @@ a.badge:hover { text-decoration: none; filter: brightness(.95); }
 /* Definition list */
 .details { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; }
 .details dt { color: var(--muted); }
+
+/* Highlighted code (CodeHelper: Rouge token classes and backtrace frames) */
+.code .k, .code .kd, .code .kn, .code .kp, .code .kr, .code .kv, .code .ow, .code .si { color: var(--code-keyword); }
+.code .s, .code .s1, .code .s2, .code .sb, .code .sc, .code .sd, .code .se, .code .sh, .code .sx, .code .sr, .code .dl { color: var(--code-string); }
+.code .m, .code .mi, .code .mf, .code .mh, .code .mo, .code .mb, .code .il, .code .kc, .code .no, .code .ss, .code .bt-lineno { color: var(--code-number); }
+.code .nf, .code .fm, .code .nc, .code .nn, .code .nb, .code .bp, .code .kt, .code .bt-method { color: var(--code-name); }
+.code .nl, .code .nt, .code .na, .code .nv, .code .vi, .code .vg, .code .vc { color: var(--code-key); }
+.code .c, .code .c1, .code .cm, .code .cs, .code .cp, .code .cpf, .code .ch { color: var(--code-comment); font-style: italic; }
+.code .bt-dir { color: var(--muted); }
+.code .bt-file { font-weight: 600; }
+.code .bt-lib, .code .bt-lib * { color: var(--muted); font-weight: 400; }
 
 /* Modal: short forms and confirmations only */
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 12vh var(--space) var(--space); }

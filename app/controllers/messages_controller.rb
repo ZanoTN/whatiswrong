@@ -2,7 +2,7 @@ class MessagesController < ApplicationController
   # Filters accepted from the list form and from links (dashboard, apps, detail page)
   SEARCH_FIELDS = %i[
     app_id_eq level_eq readed_at_null occurred_at_gteq occurred_at_lteq_end_of_day
-    message_or_backtrace_or_context_i_cont s
+    message_i_cont s
   ].freeze
 
   def index

@@ -57,7 +57,7 @@
           <% @top_errors.each do |error| %>
             <tr>
               <td class="grow">
-                <%= link_to error[:message], messages_path(q: @messages_filter.merge(app_id_eq: error[:app_id], level_eq: "error", message_or_backtrace_or_context_i_cont: error[:message])),
+                <%= link_to error[:message], messages_path(q: @messages_filter.merge(app_id_eq: error[:app_id], level_eq: "error", message_i_cont: error[:message])),
                             class: "row-link", title: error[:message] %>
                 <div class="muted small">
                   <%= error[:app_name] %> ·

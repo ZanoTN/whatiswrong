@@ -55,6 +55,9 @@ gem "rails-i18n"
 # Web call
 gem "faraday"
 
+# Server-side syntax highlighting (message backtrace/context, API docs)
+gem "rouge", "~> 5.1"
+
 # Random data
 gem "faker"
 

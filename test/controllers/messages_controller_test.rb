@@ -34,15 +34,15 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, after.message
   end
 
-  test "index searches message, backtrace and context case-insensitively" do
+  test "index searches the message case-insensitively, not the encrypted backtrace" do
     by_text = Message.create!(app: App.system_app, level: "error", message: "NeedleInText")
     by_backtrace = Message.create!(app: App.system_app, level: "error", message: "in backtrace", backtrace: "needle.rb:1")
     other = Message.create!(app: App.system_app, level: "error", message: "unrelated")
 
-    get messages_path(q: { message_or_backtrace_or_context_i_cont: "needle" })
+    get messages_path(q: { message_i_cont: "needle" })
 
     assert_includes response.body, by_text.message
-    assert_includes response.body, by_backtrace.message
+    assert_not_includes response.body, by_backtrace.message
     assert_not_includes response.body, other.message
   end
 
@@ -59,14 +59,14 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
   test "index keeps the filter values in the form" do
     get messages_path(q: { level_eq: "error", readed_at_null: "1", app_id_eq: App.system_app.id,
                            occurred_at_gteq: "2026-03-09", occurred_at_lteq_end_of_day: "2026-03-10",
-                           message_or_backtrace_or_context_i_cont: "boom" })
+                           message_i_cont: "boom" })
 
     assert_select "input[name='q[level_eq]'][value=error][checked]"
     assert_select "input[name='q[readed_at_null]'][checked]"
     assert_select "select[name='q[app_id_eq]'] option[selected][value=?]", App.system_app.id.to_s
     assert_select "input[name='q[occurred_at_gteq]'][value='2026-03-09']"
     assert_select "input[name='q[occurred_at_lteq_end_of_day]'][value='2026-03-10']"
-    assert_select "input[name='q[message_or_backtrace_or_context_i_cont]'][value=boom]"
+    assert_select "input[name='q[message_i_cont]'][value=boom]"
   end
 
   test "mark_as_read only marks messages matching the filters" do
@@ -94,7 +94,7 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     get message_path(plain)
     assert_response :success
     assert_includes response.body, "user 42"
-    assert_includes response.body, "a.rb:1\nb.rb:2"
+    assert_equal "a.rb:1\nb.rb:2", css_select("pre.code code").first.text
   end
 
   test "show links back to the filtered list it came from" do

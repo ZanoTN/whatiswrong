@@ -24,11 +24,14 @@
 class Message < ApplicationRecord
   belongs_to :app
 
+  # Encrypted in the database (keys: config/initializers/active_record_encryption.rb), so not searchable
+  encrypts :backtrace, :context
+
   validates :message, presence: true
   validates :level, presence: true
 
   def self.ransackable_attributes(_auth_object = nil)
-    %w[ app_id backtrace context level message occurred_at readed_at ]
+    %w[ app_id level message occurred_at readed_at ]
   end
 
   def self.ransackable_associations(_auth_object = nil)

@@ -19,6 +19,7 @@ All sizes and colors are CSS variables at the top of `application.css`. Change t
 | `--accent`, `--on-accent` | Primary actions, links, current page |
 | `--sidebar-*` | Sidebar colors (default: same as the page) |
 | `--color-error\|warning\|info\|success` and `-bg` | Semantic colors: badges, alerts, danger zone |
+| `--code-keyword\|string\|number\|name\|key\|comment` | Syntax highlighting in `pre.code` |
 
 Theme: `data-theme="light|dark"` on `<html>` (from the saved setting). Dark values override the light ones in `[data-theme="dark"]`.
 
@@ -96,6 +97,18 @@ Radio groups shown as buttons (and period links): `.segmented`.
 - Buttons: `btn primary` (main action), `btn` (secondary), `btn ghost` (cancel), `btn danger` (danger zone), `btn danger solid` (confirm destructive). Small: `sm`.
 - Badges: `badge` plus `error | warning | info | success`. Message level: `level_class(message)`.
 - Icons: `icon(:name)` helper (`ApplicationHelper::ICONS`).
+
+## Code blocks
+
+Highlighted on the server (no JavaScript, no CDN) by `CodeHelper`, inside a `pre.code`; colors come from the `--code-*` tokens.
+
+```erb
+<pre class="code"><code><%= highlight_code(code, :ruby) %></code></pre>   <%# any Rouge language: ruby, javascript, bash, cpp, json... %>
+<pre class="code"><code><%= highlight_json(@message.context) %></code></pre>  <%# pretty-printed if it is JSON, as is otherwise (message context: highlight_context, filters sensitive keys) %>
+<pre class="code"><code><%= highlight_backtrace(@message.backtrace) %></code></pre>
+```
+
+Backtraces: one frame per line (text or JSON array), file name and line number in evidence, method colored, frames from gems/stdlib/`node_modules` muted.
 
 ## Modals
 
