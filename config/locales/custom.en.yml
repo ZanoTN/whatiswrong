@@ -131,6 +131,20 @@ en:
         app_deleted: "Application deleted successfully."
         app_created: "Application created successfully."
         app_updated: "Application updated successfully."
+    notification_delivery:
+      history: "History"
+      all_statuses: "All"
+      all_notifications: "All notifications"
+      no_deliveries: "No notifications sent."
+      message_deleted: "Message deleted"
+      repeated: "×%{count}"
+      retention: "Kept for %{days} days"
+      statuses:
+        sent: "Sent"
+        failed: "Failed"
+      count:
+        one: "%{count} delivery"
+        other: "%{count} deliveries"
     notification:
       new_notification: "New Notification"
       edit_notification: "Edit Notification: %{notification_title}"

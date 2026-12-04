@@ -39,6 +39,7 @@ Theme: `data-theme="light|dark"` on `<html>` (from the saved setting). Dark valu
 </div>
 ```
 
+- More than one button in the page header: wrap them in `<div class="actions">` (secondary `btn` first, `btn primary` last).
 - Flash messages are rendered by the layout (`layouts/_flash`) as `.alert` at the top of the page.
 
 ## Card

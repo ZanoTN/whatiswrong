@@ -176,7 +176,7 @@ turbo-frame { display: block; }
 .card-empty { padding: calc(var(--space) * 3) var(--space); text-align: center; color: var(--muted); }
 .card.danger { border-color: var(--color-error); }
 .card.danger .card-header h2 { color: var(--color-error); }
-.card .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.card .actions, .page-header .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space); align-items: start; }
 
 /* Buttons: .btn, .btn.primary, .btn.danger, .btn.ghost, .btn.sm */

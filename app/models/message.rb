@@ -63,9 +63,12 @@ class Message < ApplicationRecord
     self.fingerprint = compute_fingerprint
   end
 
+  # Set to create messages without notifying them (demo data)
+  attr_accessor :skip_notifications
+
   after_create do
     update_last_used_at_app
-    SendNotificationsJob.perform_later(id)
+    SendNotificationsJob.perform_later(id) unless skip_notifications
   end
 
   # Repetitions of the error that opened the window started at window_start

@@ -44,6 +44,9 @@ Rails.application.routes.draw do
     end
   end
 
+  # Delivery log of the notifications
+  resources :notification_deliveries, only: [ :index ], path: "notifications/history"
+
   resources :notifications, only: [ :index, :edit, :update, :new, :create, :destroy ] do
     member do
       get "confirm_delete"

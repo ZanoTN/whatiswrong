@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_210000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
     t.boolean "notification_window_start", default: false, null: false
     t.index ["app_id"], name: "index_messages_on_app_id"
     t.index ["fingerprint", "created_at"], name: "index_messages_on_fingerprint_and_created_at"
+  end
+
+  create_table "notification_deliveries", force: :cascade do |t|
+    t.bigint "notification_id"
+    t.bigint "message_id"
+    t.string "notification_name", null: false
+    t.string "service", null: false
+    t.string "status", null: false
+    t.integer "repeat_count", default: 0, null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_notification_deliveries_on_created_at"
+    t.index ["message_id"], name: "index_notification_deliveries_on_message_id"
+    t.index ["notification_id"], name: "index_notification_deliveries_on_notification_id"
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -247,6 +262,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_200000) do
   add_foreign_key "app_notifications", "apps"
   add_foreign_key "app_notifications", "notifications"
   add_foreign_key "messages", "apps"
+  add_foreign_key "notification_deliveries", "messages", on_delete: :nullify
+  add_foreign_key "notification_deliveries", "notifications", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
   add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade

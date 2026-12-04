@@ -16,7 +16,13 @@ en:
       notification:
         one: "Notification"
         other: "Notifications"
+      notification_delivery:
+        one: "Notification delivery"
+        other: "Notification deliveries"
     attributes:
+      notification_delivery:
+        status: "Status"
+        created_at: "Sent at"
       user:
         username: "Username"
         password: "Password"

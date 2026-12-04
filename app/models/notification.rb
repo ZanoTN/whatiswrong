@@ -38,6 +38,7 @@ class Notification < ApplicationRecord
 
   has_many :app_notifications, dependent: :destroy
   has_many :apps, through: :app_notifications
+  has_many :deliveries, class_name: "NotificationDelivery"
 
   validates :service, presence: true
   validates :name, presence: true, uniqueness: true, length: { minimum: 3, maximum: 50 }
@@ -101,19 +102,34 @@ class Notification < ApplicationRecord
       return
     end
 
-    case service
-    when "telegram"
-      NotificationsService::Telegram.send_message(self, message, repeat_count: repeat_count)
-    when "discord"
-      NotificationsService::Discord.send_message(self, message, repeat_count: repeat_count)
-    when "email"
-      NotificationsService::Email.send_message(self, message, repeat_count: repeat_count)
-    else
-      raise "Unsupported notification service: #{service}"
+    delivery = deliveries.build(message: message, notification_name: name, service: service, repeat_count: repeat_count)
+    begin
+      case service
+      when "telegram"
+        NotificationsService::Telegram.send_message(self, message, repeat_count: repeat_count)
+      when "discord"
+        NotificationsService::Discord.send_message(self, message, repeat_count: repeat_count)
+      when "email"
+        NotificationsService::Email.send_message(self, message, repeat_count: repeat_count)
+      else
+        raise "Unsupported notification service: #{service}"
+      end
+      delivery.update!(status: :sent)
+    rescue => e
+      delivery.update!(status: :failed, error: filter_secrets(e.message).truncate(2000))
+      raise
     end
   end
 
   private
+
+  SECRET_KEYS = %w[ bot_token webhook_url smtp_password ].freeze
+
+  # Error messages are shown in the delivery log: hide the credentials they might contain
+  def filter_secrets(text)
+    SECRET_KEYS.filter_map { |key| configuration[key].presence }
+               .reduce(text.to_s) { |filtered, secret| filtered.gsub(secret, "[FILTERED]") }
+  end
 
   def validate_levels
     errors.add(:base, :no_levels_selected) unless LEVELS.any? { |level| public_send("level_#{level}") }

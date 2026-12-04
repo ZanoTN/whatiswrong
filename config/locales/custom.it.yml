@@ -131,6 +131,20 @@ it:
         app_deleted: "Applicazione eliminata con successo."
         app_created: "Applicazione creata con successo."
         app_updated: "Applicazione aggiornata con successo."
+    notification_delivery:
+      history: "Storico"
+      all_statuses: "Tutti"
+      all_notifications: "Tutte le notifiche"
+      no_deliveries: "Nessuna notifica inviata."
+      message_deleted: "Messaggio eliminato"
+      repeated: "×%{count}"
+      retention: "Conservati per %{days} giorni"
+      statuses:
+        sent: "Inviata"
+        failed: "Fallita"
+      count:
+        one: "%{count} invio"
+        other: "%{count} invii"
     notification:
       new_notification: "Nuova Notifica"
       edit_notification: "Modifica Notifica: %{notification_title}"

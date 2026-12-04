@@ -1,0 +1,83 @@
+<%= render "layouts/breadcrumb", items: [ [ Notification.model_name.human(count: :many), notifications_path ], t("custom.notification_delivery.history") ] %>
+
+<div class="page-header">
+  <h1><%= t("custom.notification_delivery.history") %></h1>
+</div>
+
+<section class="card">
+  <%# Filters: applied as soon as they change; only the list below is reloaded %>
+  <%= search_form_for @search, url: notification_deliveries_path, html: { class: "card-toolbar",
+                     data: { controller: "auto-submit", action: "change->auto-submit#submit", turbo_frame: "deliveries_list", turbo_action: "advance" } } do |f| %>
+    <div class="segmented" role="radiogroup" aria-label="<%= NotificationDelivery.human_attribute_name(:status) %>">
+      <% [ [ "", t("custom.notification_delivery.all_statuses") ], *NotificationDelivery.statuses.keys.map { |status| [ status, t("custom.notification_delivery.statuses.#{status}") ] } ].each do |value, label| %>
+        <label><%= f.radio_button :status_eq, value %><%= label %></label>
+      <% end %>
+    </div>
+
+    <%= f.select :notification_id_eq, options_from_collection_for_select(@notifications, :id, :name, @search.notification_id_eq),
+                 { include_blank: t("custom.notification_delivery.all_notifications") }, class: "input", style: "width: auto",
+                 aria: { label: Notification.model_name.human } %>
+  <% end %>
+
+  <%= turbo_frame_tag "deliveries_list", data: { turbo_action: "advance" } do %>
+    <div class="card-header">
+      <h2><%= t("custom.notification_delivery.count", count: @deliveries.total_count) %></h2>
+      <span class="small muted"><%= t("custom.notification_delivery.retention", days: NotificationDelivery::RETENTION.in_days.to_i) %></span>
+    </div>
+
+    <% if @deliveries.empty? %>
+      <p class="card-empty"><%= t("custom.notification_delivery.no_deliveries") %></p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="shrink"><%= sort_link @search, :status %></th>
+              <th class="shrink"><%= Notification.model_name.human %></th>
+              <th><%= Message.model_name.human %></th>
+              <th class="shrink right"><%= sort_link @search, :created_at, NotificationDelivery.human_attribute_name(:created_at), default_order: :desc %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @deliveries.each do |delivery| %>
+              <tr>
+                <td class="shrink">
+                  <span class="badge <%= delivery.sent? ? "success" : "error" %>"><%= t("custom.notification_delivery.statuses.#{delivery.status}") %></span>
+                </td>
+                <td class="shrink nowrap">
+                  <%= delivery.notification_name %>
+                  <span class="muted">· <%= Notification.human_attribute_name("services.#{delivery.service}") %></span>
+                </td>
+                <td class="grow">
+                  <% if delivery.message %>
+                    <%= link_to "#{delivery.message.app.name}: #{delivery.message.message}", message_path(delivery.message),
+                                class: "row-link", title: delivery.message.message, data: { turbo_frame: "_top" } %>
+                  <% else %>
+                    <span class="muted"><%= t("custom.notification_delivery.message_deleted") %></span>
+                  <% end %>
+                  <% if delivery.repeat_count.positive? %>
+                    <span class="badge" title="<%= NotificationsService::Base.repeated_text(delivery.repeat_count) %>">
+                      <%= t("custom.notification_delivery.repeated", count: delivery.repeat_count) %>
+                    </span>
+                  <% end %>
+                  <% if delivery.error.present? %>
+                    <div class="small text-error" title="<%= delivery.error %>"><%= delivery.error.truncate(200) %></div>
+                  <% end %>
+                </td>
+                <td class="shrink muted right">
+                  <time datetime="<%= delivery.created_at.iso8601 %>" title="<%= format_datetime(delivery.created_at) %>">
+                    <%= t("custom.message.time_ago", time: time_ago_in_words(delivery.created_at)) %>
+                  </time>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @deliveries.total_pages > 1 %>
+      <div class="card-footer"><%= paginate @deliveries, window: 2 %></div>
+    <% end %>
+  <% end %>
+</section>

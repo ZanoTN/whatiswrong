@@ -16,7 +16,13 @@ it:
       notification:
         one: "Notifica"
         other: "Notifiche"
+      notification_delivery:
+        one: "Invio notifica"
+        other: "Invii notifiche"
     attributes:
+      notification_delivery:
+        status: "Esito"
+        created_at: "Inviata il"
       user:
         username: "Nome utente"
         password: "Password"
