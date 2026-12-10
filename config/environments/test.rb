@@ -39,6 +39,9 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
+  # Public address used for the links in notifications.
+  config.default_host = "example.com"
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 
@@ -52,4 +55,7 @@ Rails.application.configure do
   config.action_controller.raise_on_missing_callback_actions = true
 
   config.active_job.queue_adapter = :test
+
+  # Fixtures hold plain text: encrypt the encrypted attributes when loading them.
+  config.active_record.encryption.encrypt_fixtures = true
 end

@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+
+: "${SECRET_KEY_BASE:?is required, generate it with: openssl rand -hex 64}"
+
+# Prepare the database (create/migrate) and seed it, in a single Rails boot
+./bin/rails db:prepare db:seed
+
+# Start Puma (Solid Queue always runs inside it, see config/puma/production.rb).
+# exec makes Puma PID 1 so it receives Docker's stop signal directly.
+exec bundle exec puma -C config/puma/production.rb

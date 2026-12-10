@@ -1,0 +1,5 @@
+<%= render "layouts/confirm_dialog",
+           message: t("custom.user.are_you_sure_delete_user", username: @user.username),
+           action_label: t("general.delete"),
+           url: user_path(@user),
+           method: :delete %>

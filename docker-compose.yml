@@ -8,6 +8,8 @@ services:
     ports:
       - "8085:3000"
     environment:
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set it in .env, generate it with: openssl rand -hex 64}"
+
       # Database connection
       DB_ADAPTER: postgresql
       DB_HOST: db
@@ -15,9 +17,6 @@ services:
       DB_NAME: whatiswrong_production
       DB_USERNAME: postgres
       DB_PASSWORD: postgres
-
-    volumes:
-      - secrets:/rails/secrets
     restart: unless-stopped
 
   db:
@@ -33,4 +32,3 @@ services:
 
 volumes:
   postgres_data:
-  secrets:

@@ -13,10 +13,14 @@ class Setting < ApplicationRecord
   validates :language, presence: true
 
   enum :default_theme, { light: "light", dark: "dark" }, suffix: true
-  enum :language, { en: "en", it: "it" }, suffix: true
-
+  enum :language, I18n.available_locales.map(&:to_s).index_by(&:itself), instance_methods: false, scopes: false
 
   before_create :ensure_singleton_instance
+
+  # The singleton settings record, created with defaults if missing.
+  def self.current
+    first || create!
+  end
 
   def self.generate_default
     if Setting.count.zero?

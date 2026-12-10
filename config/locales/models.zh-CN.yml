@@ -1,0 +1,95 @@
+zh-CN:
+  activerecord:
+    models:
+      user:
+        other: "用户"
+      app:
+        other: "应用"
+      message:
+        other: "消息"
+      setting:
+        other: "设置"
+      notification:
+        other: "通知渠道"
+      notification_delivery:
+        other: "通知发送记录"
+    attributes:
+      notification_delivery:
+        status: "状态"
+        created_at: "发送时间"
+      user:
+        username: "用户名"
+        password: "密码"
+        password_confirmation: "确认密码"
+        remember_me: "记住我"
+        current_password: "当前密码"
+        admin: "管理员"
+        language: "语言"
+        theme: "主题"
+        created_at: "创建时间"
+      message:
+        message: "消息"
+        context: "上下文"
+        level: "级别"
+        occurred_at: "发生时间"
+        backtrace: "回溯"
+      app:
+        name: "名称"
+        api_key: "API 密钥"
+        last_used_at: "最后使用时间"
+      setting:
+        default_theme: "默认主题"
+        default_themes:
+          light: "浅色"
+          dark: "深色"
+        language: "语言"
+        languages:
+          en: "英语"
+          zh-CN: "简体中文"
+          hi: "印地语"
+          es: "西班牙语"
+          fr: "法语"
+          ar: "阿拉伯语"
+          bn: "孟加拉语"
+          pt: "葡萄牙语"
+          ru: "俄语"
+          ur: "乌尔都语"
+          it: "意大利语"
+      notification:
+        name: "名称"
+        service: "服务"
+        services:
+          email: "电子邮件"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "配置"
+        active: "已启用"
+        all_apps: "所有应用"
+        group_repeats: "合并重复消息"
+        level_info: "信息"
+        level_warning: "警告"
+        level_error: "错误"
+        created_at: "创建时间"
+        updated_at: "更新时间"
+
+        # Telegram specific fields
+        bot_token: "机器人令牌"
+        chat_id: "聊天 ID"
+
+        # Email specific fields
+        smtp_host: "SMTP 服务器"
+        smtp_port: "端口"
+        smtp_username: "SMTP 用户名"
+        smtp_password: "SMTP 密码"
+        smtp_security: "安全性"
+        email_from: "发件人"
+        email_to: "收件人"
+
+        # Discord specific fields
+        webhook_url: "Webhook URL"
+    errors:
+      messages:
+        no_levels_selected: "必须至少选择一个通知级别"
+        last_admin: "必须至少保留一名管理员"

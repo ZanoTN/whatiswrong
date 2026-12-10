@@ -1,68 +1,90 @@
-<h2 class="page-title"><%= Setting.model_name.human(count: :many) %></h2>
+<% content_for :page_class, "narrow" %>
+<%= render "layouts/breadcrumb", items: [ Setting.model_name.human(count: :many) ] %>
 
-<%= form_with(model: @settings, url: settings_path, method: :patch, local: true) do |form| %>
-  <div class="card mt-4">
-    <div class="card-status-top bg-azure"></div>
+<div class="page-header">
+  <h1><%= Setting.model_name.human(count: :many) %></h1>
+</div>
+
+<%# Account: username and change password %>
+<section class="card" id="account">
+  <div class="card-header">
+    <h2><%= t("custom.setting.account") %></h2>
+    <span class="muted"><strong><%= @user.username %></strong> · <%= User.human_attribute_name(:created_at) %> <%= format_date(@user.created_at) %></span>
+  </div>
+
+  <%= form_with model: @user, url: password_settings_path, method: :patch do |form| %>
     <div class="card-body">
-      <%= render "layouts/form_errors", model: @settings %>
+      <%= render "layouts/form_errors", model: @user %>
 
-      <div class="row g-3">
-        <div class="col-12 col-md-6">
-          <%= form.label :language, class: "form-label" %>
-          <%= form.select :language,
-                          Setting.enum_options(:language),
-                          {},
-                          class: "form-select",
-                          required: true %>
-        </div>
+      <div class="field">
+        <%= form.label :current_password %>
+        <%= form.password_field :current_password, required: true, autocomplete: "current-password", class: "input", aria: { invalid: (@user.errors[:current_password].any? || nil) } %>
+      </div>
 
-        <div class="col-12 col-md-6">
-          <%= form.label :default_theme, class: "form-label" %>
-          <%= form.select :default_theme,
-                          Setting.enum_options(:default_theme),
-                          {},
-                          class: "form-select",
-                          required: true %>
-          <div class="form-hint"><%= t("custom.setting.need_to_reload") %></div>
-        </div>
+      <div class="field">
+        <%= form.label :password %>
+        <%= form.password_field :password, required: true, minlength: 8, autocomplete: "new-password", class: "input", aria: { invalid: (@user.errors[:password].any? || nil), describedby: "password-help" } %>
+        <p class="help" id="password-help"><%= t("custom.auth.password_min_length", count: 8) %></p>
+      </div>
+
+      <div class="field">
+        <%= form.label :password_confirmation %>
+        <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", class: "input", aria: { invalid: (@user.errors[:password_confirmation].any? || nil) } %>
       </div>
     </div>
-    <div class="card-footer d-flex flex-row justify-content-between align-items-center">
-      <%= link_to t("general.cancel"), "javascript:history.back()", class: "link link-secondary" %>
+    <div class="card-footer">
+      <%= form.button t("custom.setting.change_password"), type: "submit", name: nil, class: "btn primary" %>
+    </div>
+  <% end %>
+</section>
 
-      <div>
-        <%= form.submit t("general.save"), class: "btn btn-azure" %>
+<%# Personal preferences: language and theme %>
+<section class="card" id="preferences">
+  <div class="card-header"><h2><%= t("custom.setting.preferences") %></h2></div>
+
+  <%= form_with model: @user, url: settings_path, method: :patch do |form| %>
+    <div class="card-body">
+      <div class="field">
+        <%= form.label :language %>
+        <%= form.select :language, Setting.enum_options(:language), { selected: @user.language || @settings.language }, required: true, class: "input" %>
+      </div>
+
+      <div class="field">
+        <%= form.label :theme %>
+        <%= form.select :theme, Setting.enum_options(:default_theme), { selected: @user.theme || @settings.default_theme }, required: true, class: "input" %>
       </div>
     </div>
-  </div>
-<% end %>
-
-<div class="card mt-4">
-  <div class="card-status-top bg-azure"></div>
-  <div class="card-header">
-    <div class="d-flex w-100 justify-content-between align-items-center">
-      <h4 class="card-title mb-0"><%= t("custom.notification.manage_notification_services") %></h4>
-      <%= link_to t("custom.notification.new_notification"), new_notification_path, data: { turbo_frame: "modal" }, class: "btn btn-azure" %>
+    <div class="card-footer">
+      <%= form.button t("general.save"), type: "submit", name: nil, class: "btn primary" %>
     </div>
-  </div>
+  <% end %>
+</section>
 
-  <div class="card-header">
-    <% if @notifications.empty? %>
-      <p class="mb-0"><%= t("custom.notification.no_notification_service_set") %></p>
-    <% else %>
-      <div class="d-flex flex-column gap-3 w-100">
-        <% @notifications.each do |notification| %>
-          <div class="col-12">
-            <div class="d-flex align-items-center justify-content-between flex-row">
-              <p class="mb-0">
-                <%= notification.name %>
-                <span class="text-muted">(<%= notification.service.humanize %>)</span>
-              </p>
-              <%= link_to t("general.edit"), edit_notification_path(notification), data: { turbo_frame: "modal" }, class: "link link-azure" %>
-            </div>
-          </div>
-        <% end %>
+<%# Defaults (administrators): login page and new users %>
+<% if Current.user.admin? %>
+  <section class="card" id="defaults">
+    <div class="card-header">
+      <h2><%= t("custom.setting.defaults") %></h2>
+      <span class="muted"><%= t("custom.setting.defaults_help") %></span>
+    </div>
+
+    <%= form_with model: @settings, url: defaults_settings_path, method: :patch do |form| %>
+      <div class="card-body">
+        <%= render "layouts/form_errors", model: @settings %>
+
+        <div class="field">
+          <%= form.label :language %>
+          <%= form.select :language, Setting.enum_options(:language), {}, required: true, class: "input" %>
+        </div>
+
+        <div class="field">
+          <%= form.label :default_theme %>
+          <%= form.select :default_theme, Setting.enum_options(:default_theme), {}, required: true, class: "input" %>
+        </div>
+      </div>
+      <div class="card-footer">
+        <%= form.button t("general.save"), type: "submit", name: nil, class: "btn primary" %>
       </div>
     <% end %>
-  </div>
-</div>
+  </section>
+<% end %>

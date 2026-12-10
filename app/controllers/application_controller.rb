@@ -1,4 +1,6 @@
 class ApplicationController < ActionController::Base
+  include Authentication
+
   # Only allow modern browsers supporting webp images, web push, badges, import maps, CSS nesting, and CSS :has.
   allow_browser versions: :modern
 
@@ -13,15 +15,19 @@ class ApplicationController < ActionController::Base
   private
 
   def current_setting
-    @current_setting ||= Setting.first
+    @current_setting ||= Setting.current
   end
 
   def set_theme
-    @theme = current_setting&.default_theme || "dark"
+    @theme = Current.user&.theme || current_setting&.default_theme || "dark"
   end
 
   def set_locale
-    I18n.locale = current_setting&.language || I18n.default_locale
+    I18n.locale = Current.user&.language || current_setting&.language || I18n.default_locale
+  end
+
+  def require_admin
+    redirect_to root_path, alert: t("custom.auth.admin_only") unless Current.user&.admin?
   end
 
   def log_error(error)

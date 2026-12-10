@@ -1,41 +1,42 @@
 # syntax=docker/dockerfile:1
 # check=error=true
 
-# This Dockerfile is designed for production, not development. Use with Kamal or build'n'run by hand:
-# docker build -t whatiswrong .
-# docker run -d -p 80:80 -e RAILS_MASTER_KEY=<value from config/master.key> --name whatiswrong whatiswrong
-
-# For a containerized dev environment, see Dev Containers: https://guides.rubyonrails.org/getting_started_with_devcontainer.html
+# Production image. Build and run by hand:
+#   docker build -t whatiswrong .
+#   docker run -d -p 8085:3000 -e SECRET_KEY_BASE=... \
+#     -e DB_HOST=... -e DB_NAME=... -e DB_USERNAME=... -e DB_PASSWORD=... whatiswrong
+# Ready-made setups: docker_compose_configs/.
+#
+# For a containerized dev environment, see .devcontainer/.
 
 # Make sure RUBY_VERSION matches the Ruby version in .ruby-version
-ARG RUBY_VERSION=3.4.7
+ARG RUBY_VERSION=3.4.13
 FROM docker.io/library/ruby:$RUBY_VERSION-slim AS base
 
-# Rails app lives here
 WORKDIR /rails
 
-# Install base packages
+# Runtime packages only: libpq5 for the pg gem, jemalloc, curl for the healthcheck.
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y curl supervisor libjemalloc2 libvips sqlite3 postgresql postgresql-client libpq-dev cron && \
+    apt-get install --no-install-recommends -y curl libjemalloc2 libpq5 && \
     ln -s /usr/lib/$(uname -m)-linux-gnu/libjemalloc.so.2 /usr/local/lib/libjemalloc.so && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Set production environment variables and enable jemalloc for reduced memory usage and latency.
+# Production environment, jemalloc for lower memory usage and latency.
 ENV RAILS_ENV="production" \
     BUNDLE_DEPLOYMENT="1" \
     BUNDLE_PATH="/usr/local/bundle" \
-    BUNDLE_WITHOUT="development" \
+    BUNDLE_WITHOUT="development:test" \
     LD_PRELOAD="/usr/local/lib/libjemalloc.so"
 
 # Throw-away build stage to reduce size of final image
 FROM base AS build
 
-# Install packages needed to build gems
+# Packages needed to build gems (libpq-dev for pg, libyaml-dev for psych)
 RUN apt-get update -qq && \
-    apt-get install --no-install-recommends -y build-essential git libyaml-dev pkg-config && \
+    apt-get install --no-install-recommends -y build-essential git libpq-dev libyaml-dev pkg-config && \
     rm -rf /var/lib/apt/lists /var/cache/apt/archives
 
-# Install application gems
+# Install application gems (separate layer: rebuilt only when the Gemfile changes)
 COPY Gemfile Gemfile.lock vendor ./
 
 RUN bundle install && \
@@ -50,45 +51,42 @@ COPY . .
 # -j 1 disable parallel compilation to avoid a QEMU bug: https://github.com/rails/bootsnap/issues/495
 RUN bundle exec bootsnap precompile -j 1 app/ lib/
 
-# Set env var to skip after_app_start initializer during asset precompilation
-ENV SKIP_AFTER_APP_START=true
-
-# Precompiling assets for production without requiring secret RAILS_MASTER_KEY
+# Precompile assets without requiring a real secret key
 RUN SECRET_KEY_BASE_DUMMY=1 ./bin/rails assets:precompile
-
-
 
 
 # Final stage for app image
 FROM base
+
+LABEL org.opencontainers.image.title="WhatIsWrong" \
+      org.opencontainers.image.description="Collects error messages from multiple applications in one place" \
+      org.opencontainers.image.source="https://github.com/ZanoTN/whatiswrong" \
+      org.opencontainers.image.licenses="GPL-3.0"
 
 # Run and own only the runtime files as a non-root user for security
 RUN groupadd --system --gid 1000 rails && \
     useradd rails --uid 1000 --gid 1000 --create-home --shell /bin/bash
 
 # Copy built artifacts: gems, application
-COPY --chown=rails:rails --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
-COPY --chown=rails:rails --from=build /rails /rails
+COPY --from=build "${BUNDLE_PATH}" "${BUNDLE_PATH}"
+COPY --from=build /rails /rails
 
-# Setup supervisord to run multiple processes
-COPY --chown=rails:rails bin/supervisord.conf /etc/supervisord.conf
+# Only the directories written at runtime belong to the app user; code stays read-only for it.
+RUN mkdir -p /rails/log /rails/tmp /rails/storage && \
+    chown -R rails:rails /rails/log /rails/tmp /rails/storage
 
-# Create secrets directory for runtime secrets and set permissions
-RUN mkdir -p /rails/secrets && \
-    chmod 700 /rails/secrets && \
-    chown -R rails:rails /rails/secrets
-
-# Pre create pids for cron
-RUN mkdir -p /var/run && \
-    touch /var/run/crond.pid && \
-    chown rails:rails /var/run/crond.pid && \
-    chmod 664 /var/run/crond.pid
-
-# Save on a file the version of the image
+# Version of the image, shown in the footer (set by the build workflow)
 ARG IMAGE_VERSION
-ENV IMAGE_VERSION=${IMAGE_VERSION}
+ENV IMAGE_VERSION=${IMAGE_VERSION} \
+    PORT=3000
+
+USER 1000:1000
 
 EXPOSE 3000
 
-# Start supervisord (NON rails server)
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
+# /up returns 200 once the app has booted (start-period covers db:prepare on first boot)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS "http://localhost:${PORT}/up" > /dev/null || exit 1
+
+# Prepare the database, then start Puma (with Solid Queue)
+CMD ["./bin/docker-entrypoint"]

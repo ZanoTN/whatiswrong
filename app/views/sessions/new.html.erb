@@ -1,0 +1,30 @@
+<div class="auth-brand">
+  <%= image_tag "icon.png", alt: "", width: 40, height: 40 %>
+  <h1>WhatIsWrong</h1>
+  <p class="muted"><%= t("custom.auth.login_subtitle") %></p>
+</div>
+
+<%= form_with url: session_path, class: "card" do |f| %>
+  <div class="card-header"><h2><%= t("custom.auth.login") %></h2></div>
+
+  <div class="card-body">
+    <div class="field wide">
+      <%= f.label :username, User.human_attribute_name(:username) %>
+      <%= f.text_field :username, required: true, autofocus: true, autocomplete: "username", autocapitalize: "none", spellcheck: false, class: "input" %>
+    </div>
+
+    <div class="field wide">
+      <%= f.label :password, User.human_attribute_name(:password) %>
+      <%= f.password_field :password, required: true, autocomplete: "current-password", class: "input" %>
+    </div>
+
+    <label class="check">
+      <%= f.check_box :remember_me %>
+      <%= User.human_attribute_name(:remember_me) %>
+    </label>
+  </div>
+
+  <div class="card-footer">
+    <%= f.button t("custom.auth.login"), type: "submit", name: nil, class: "btn primary block" %>
+  </div>
+<% end %>

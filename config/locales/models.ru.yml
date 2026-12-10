@@ -1,0 +1,113 @@
+ru:
+  activerecord:
+    models:
+      user:
+        one: "Пользователь"
+        few: "Пользователи"
+        many: "Пользователи"
+        other: "Пользователи"
+      app:
+        one: "Приложение"
+        few: "Приложения"
+        many: "Приложения"
+        other: "Приложения"
+      message:
+        one: "Сообщение"
+        few: "Сообщения"
+        many: "Сообщения"
+        other: "Сообщения"
+      setting:
+        one: "Настройка"
+        few: "Настройки"
+        many: "Настройки"
+        other: "Настройки"
+      notification:
+        one: "Канал уведомлений"
+        few: "Каналы уведомлений"
+        many: "Каналы уведомлений"
+        other: "Каналы уведомлений"
+      notification_delivery:
+        one: "Отправка уведомления"
+        few: "Отправки уведомлений"
+        many: "Отправки уведомлений"
+        other: "Отправки уведомлений"
+    attributes:
+      notification_delivery:
+        status: "Статус"
+        created_at: "Дата отправки"
+      user:
+        username: "Имя пользователя"
+        password: "Пароль"
+        password_confirmation: "Подтверждение пароля"
+        remember_me: "Запомнить меня"
+        current_password: "Текущий пароль"
+        admin: "Администратор"
+        language: "Язык"
+        theme: "Тема"
+        created_at: "Дата создания"
+      message:
+        message: "Сообщение"
+        context: "Контекст"
+        level: "Уровень"
+        occurred_at: "Время возникновения"
+        backtrace: "Backtrace"
+      app:
+        name: "Название"
+        api_key: "API-ключ"
+        last_used_at: "Последнее использование"
+      setting:
+        default_theme: "Тема по умолчанию"
+        default_themes:
+          light: "Светлая"
+          dark: "Тёмная"
+        language: "Язык"
+        languages:
+          en: "Английский"
+          zh-CN: "Китайский (упрощённый)"
+          hi: "Хинди"
+          es: "Испанский"
+          fr: "Французский"
+          ar: "Арабский"
+          bn: "Бенгальский"
+          pt: "Португальский"
+          ru: "Русский"
+          ur: "Урду"
+          it: "Итальянский"
+      notification:
+        name: "Название"
+        service: "Служба"
+        services:
+          email: "Эл. почта"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "Конфигурация"
+        active: "Активно"
+        all_apps: "Все приложения"
+        group_repeats: "Группировать повторяющиеся сообщения"
+        level_info: "Информация"
+        level_warning: "Предупреждение"
+        level_error: "Ошибка"
+        created_at: "Дата создания"
+        updated_at: "Дата обновления"
+
+        # Telegram specific fields
+        bot_token: "Токен бота"
+        chat_id: "ID чата"
+
+        # Email specific fields
+        smtp_host: "SMTP-сервер"
+        smtp_port: "Порт"
+        smtp_username: "Имя пользователя SMTP"
+        smtp_password: "Пароль SMTP"
+        smtp_security: "Безопасность"
+        email_from: "Отправитель"
+        email_to: "Получатели"
+
+        # Discord specific fields
+        webhook_url: "URL вебхука"
+    errors:
+      messages:
+        no_levels_selected: "Необходимо выбрать хотя бы один уровень уведомлений"
+        last_admin: "Должен остаться хотя бы один администратор"

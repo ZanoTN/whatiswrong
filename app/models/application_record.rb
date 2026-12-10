@@ -9,7 +9,7 @@ class ApplicationRecord < ActiveRecord::Base
 
   def self.enum_options(enum_name)
     public_send(enum_name.to_s.pluralize).keys.map do |k|
-      [human_enum(enum_name, k), k]
+      [ human_enum(enum_name, k), k ]
     end
   end
 end

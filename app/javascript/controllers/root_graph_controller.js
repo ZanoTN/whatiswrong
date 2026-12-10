@@ -2,112 +2,118 @@ import { Controller } from "@hotwired/stimulus"
 
 import "https://cdn.jsdelivr.net/npm/apexcharts"
 
+const LEVELS = [ "error", "warning", "info" ]
+
 // Connects to data-controller="root-graph"
+// Stacked columns per hour or day (data.bucket), one series per level.
 export default class extends Controller {
-  static targets = [ "graph" ]
   static values = {
     data: Object,
     theme: String
   }
 
   connect() {
-    const data = this.dataValue;
-    const theme = this.themeValue;
+    // A morph refresh (auto-refresh controller) would wipe the chart's DOM:
+    // keep the element and take only the new data from the server.
+    this.beforeMorph = (event) => {
+      if (event.target !== this.element) return
 
-    if (!this.graphTarget) return
+      event.preventDefault()
+      const data = event.detail.newElement.getAttribute("data-root-graph-data-value")
+      if (data !== this.element.getAttribute("data-root-graph-data-value")) {
+        this.element.setAttribute("data-root-graph-data-value", data)
+      }
+    }
+    this.element.addEventListener("turbo:before-morph-element", this.beforeMorph)
 
-    window.ApexCharts && new ApexCharts(this.graphTarget, {
+    if (!window.ApexCharts) return
+
+    this.chart = new ApexCharts(this.element, this.options())
+    this.chart.render()
+  }
+
+  disconnect() {
+    this.element.removeEventListener("turbo:before-morph-element", this.beforeMorph)
+    this.chart?.destroy()
+    this.chart = null
+  }
+
+  dataValueChanged() {
+    this.chart?.updateOptions(this.options())
+  }
+
+  options() {
+    const data = this.dataValue
+
+    // Read colors from the theme tokens (see application.css)
+    const css = getComputedStyle(document.documentElement)
+    const cssVar = (name) => css.getPropertyValue(name).trim()
+    const textColor = cssVar("--muted")
+    const gridColor = cssVar("--border")
+    const background = cssVar("--surface")
+
+    return {
       chart: {
-        type: "area",
-        fontFamily: 'inherit',
-        height: 280,
-        parentHeightOffset: 0,
-        toolbar: {
-          show: false,
-        },
-        animations: {
-          enabled: false
-        },
+        type: "bar",
         stacked: true,
+        fontFamily: "inherit",
+        height: 300,
+        parentHeightOffset: 0,
+        toolbar: { show: false },
+        zoom: { enabled: false },
+        animations: { enabled: false }
       },
+      series: LEVELS.map((level) => ({ name: data.names[level], data: data.series[level] })),
+      labels: data.labels,
+      colors: [ cssVar("--color-error"), cssVar("--color-warning"), cssVar("--color-info") ],
       plotOptions: {
         bar: {
-          columnWidth: '50%',
+          columnWidth: "70%",
+          borderRadius: 3,
+          borderRadiusApplication: "end",
+          borderRadiusWhenStacked: "last"
         }
       },
-      dataLabels: {
-        enabled: false
-      },
-      series: [{
-        name: "Errors",
-        data: data.errors
-      }, {
-        name: "Warnings",
-        data: data.warnings
-      }, {
-        name: "Info",
-        data: data.info
-      }],
+      // Thin gap between stacked segments, in the page background color
+      stroke: { show: true, width: 1, colors: [ background ] },
+      fill: { opacity: 1 },
+      dataLabels: { enabled: false },
+      states: { active: { filter: { type: "none" } } },
       tooltip: {
-        theme: theme
+        theme: this.themeValue,
+        shared: true,
+        intersect: false,
+        x: { format: data.bucket === "hour" ? "dd MMM yyyy HH:mm" : "dd MMM yyyy" },
+        y: { formatter: (value) => value }
       },
       grid: {
-        padding: {
-          top: -20,
-          right: 0,
-          left: -4,
-          bottom: -4
-        },
+        borderColor: gridColor,
         strokeDashArray: 4,
-        borderColor: theme === "dark" ? "#444" : "#e0e0e0"
+        xaxis: { lines: { show: false } },
+        yaxis: { lines: { show: true } },
+        padding: { top: -10, right: 8, left: 4, bottom: 0 }
       },
       xaxis: {
-        labels: {
-          padding: 0,
-          style: {
-            colors: theme === "dark" ? "#d0d0d0" : "#333"
-          }
-        },
-        tooltip: {
-          enabled: false
-        },
-        type: 'datetime',
+        type: "datetime",
+        labels: { style: { colors: textColor } },
+        axisBorder: { show: false },
+        axisTicks: { show: false },
+        tooltip: { enabled: false }
       },
       yaxis: {
+        forceNiceScale: true,
         labels: {
-          padding: 4,
-          style: {
-            colors: theme === "dark" ? "#d0d0d0" : "#333"
-          }
-        },
-      },
-      labels: data.labels,
-      colors: [
-        'rgb(195,60,60)',
-        'rgb(245,159,0)',
-        'rgb(66,153,225)'
-      ],
-      fill: {
-        type: 'solid',
-        opacity: 0.5
+          style: { colors: textColor },
+          formatter: (value) => Math.round(value)
+        }
       },
       legend: {
-        labels: {
-          colors: theme === "dark" ? "#d0d0d0" : "#333"
-        },
-        show: true,
-        position: 'bottom',
-        offsetY: 12,
-        markers: {
-          width: 10,
-          height: 10,
-          radius: 100,
-        },
-        itemMargin: {
-          horizontal: 10,
-          vertical: 10
-        },
-      },
-    }).render();
-  };
+        position: "top",
+        horizontalAlign: "right",
+        labels: { colors: textColor },
+        markers: { size: 5, shape: "circle" },
+        itemMargin: { horizontal: 8 }
+      }
+    }
+  }
 }

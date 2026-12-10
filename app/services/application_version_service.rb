@@ -8,7 +8,8 @@ class ApplicationVersionService
   def self.set_online_image_version
     # Fetch the latest version from the Docker Hub API
     begin
-      response = Faraday.get("https://registry.hub.docker.com/v2/repositories/zanotn/whatiswrong/tags/?page_size=3")
+      response = Faraday.new(request: { open_timeout: 5, timeout: 5 })
+                        .get("https://registry.hub.docker.com/v2/repositories/zanotn/whatiswrong/tags/?page_size=3")
       if response.status == 200
         data = JSON.parse(response.body)
         version = nil
@@ -22,10 +23,10 @@ class ApplicationVersionService
 
         ApplicationVersion.set("online_image_version", version)
       else
-        puts "Error fetching online version: #{response.status}"
+        Rails.logger.warn "Error fetching online version: #{response.status}"
       end
     rescue => e
-      puts "Exception fetching online version: #{e.message}"
+      Rails.logger.warn "Exception fetching online version: #{e.message}"
     end
   end
 

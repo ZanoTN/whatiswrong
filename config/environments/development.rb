@@ -77,7 +77,7 @@ Rails.application.configure do
   # config.generators.apply_rubocop_autocorrect_after_generate!
 
   # Set default host for URL generation in development environment.
-  config.default_host = "localhost:3000"
+  config.default_host = ENV.fetch("APP_HOST", "localhost:3000")
 
   config.active_job.queue_adapter = :async
 end

@@ -1,0 +1,63 @@
+<% content_for :auto_refresh, "true" %>
+<%= render "layouts/breadcrumb", items: [ User.model_name.human(count: :many) ] %>
+
+<div class="page-header">
+  <h1><%= User.model_name.human(count: :many) %></h1>
+  <%= link_to t("custom.user.new_user"), new_user_path, class: "btn primary", data: { turbo_frame: "modal" } %>
+</div>
+
+<section class="card">
+  <%# Search: applied while typing; only the list below is reloaded %>
+  <%= search_form_for @search, html: { class: "card-toolbar",
+                     data: { controller: "auto-submit", turbo_frame: "users_list", turbo_action: "advance" } } do |f| %>
+    <div class="search" style="flex-grow: 0; flex-basis: 280px">
+      <%= icon(:search, size: 14) %>
+      <%= f.search_field :username_i_cont, class: "input", placeholder: t("general.search"),
+                           aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "users_list", data: { turbo_action: "advance" } do %>
+    <div class="card-header">
+      <h2><%= t("custom.user.count", count: @users.total_count) %></h2>
+    </div>
+
+    <% if @users.empty? %>
+      <p class="card-empty"><%= t("custom.user.no_users") %></p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= sort_link @search, :username %></th>
+              <th class="shrink hide-mobile"><%= sort_link @search, :created_at, default_order: :desc %></th>
+              <th class="shrink"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @users.each do |user| %>
+              <tr>
+                <td>
+                  <strong><%= user.username %></strong>
+                  <% if user == Current.user %><span class="muted">(<%= t("custom.user.you") %>)</span><% end %>
+                  <% if user.admin? %><span class="badge"><%= t("custom.user.admin") %></span><% end %>
+                </td>
+                <td class="shrink muted hide-mobile"><%= format_date(user.created_at) %></td>
+                <td class="shrink right">
+                  <%= link_to t("general.edit"), edit_user_path(user), class: "btn sm", data: { turbo_frame: "modal" } %>
+                  <% unless user == Current.user %>
+                    <%= link_to t("general.delete"), confirm_destroy_user_path(user), class: "btn sm danger", data: { turbo_frame: "confirm_modal" } %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @users.total_pages > 1 %>
+      <div class="card-footer"><%= paginate @users, window: 2 %></div>
+    <% end %>
+  <% end %>
+</section>

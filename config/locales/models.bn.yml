@@ -1,0 +1,101 @@
+bn:
+  activerecord:
+    models:
+      user:
+        one: "ব্যবহারকারী"
+        other: "ব্যবহারকারী"
+      app:
+        one: "অ্যাপ্লিকেশন"
+        other: "অ্যাপ্লিকেশন"
+      message:
+        one: "বার্তা"
+        other: "বার্তা"
+      setting:
+        one: "সেটিং"
+        other: "সেটিংস"
+      notification:
+        one: "বিজ্ঞপ্তি চ্যানেল"
+        other: "বিজ্ঞপ্তি চ্যানেল"
+      notification_delivery:
+        one: "বিজ্ঞপ্তি ডেলিভারি"
+        other: "বিজ্ঞপ্তি ডেলিভারি"
+    attributes:
+      notification_delivery:
+        status: "অবস্থা"
+        created_at: "পাঠানোর সময়"
+      user:
+        username: "ব্যবহারকারীর নাম"
+        password: "পাসওয়ার্ড"
+        password_confirmation: "পাসওয়ার্ড নিশ্চিতকরণ"
+        remember_me: "আমাকে মনে রাখুন"
+        current_password: "বর্তমান পাসওয়ার্ড"
+        admin: "প্রশাসক"
+        language: "ভাষা"
+        theme: "থিম"
+        created_at: "তৈরির সময়"
+      message:
+        message: "বার্তা"
+        context: "প্রসঙ্গ"
+        level: "স্তর"
+        occurred_at: "সংঘটনের সময়"
+        backtrace: "Backtrace"
+      app:
+        name: "নাম"
+        api_key: "API Key"
+        last_used_at: "সর্বশেষ ব্যবহার"
+      setting:
+        default_theme: "ডিফল্ট থিম"
+        default_themes:
+          light: "লাইট"
+          dark: "ডার্ক"
+        language: "ভাষা"
+        languages:
+          en: "ইংরেজি"
+          zh-CN: "চীনা (সরলীকৃত)"
+          hi: "হিন্দি"
+          es: "স্প্যানিশ"
+          fr: "ফরাসি"
+          ar: "আরবি"
+          bn: "বাংলা"
+          pt: "পর্তুগিজ"
+          ru: "রুশ"
+          ur: "উর্দু"
+          it: "ইতালীয়"
+      notification:
+        name: "নাম"
+        service: "পরিষেবা"
+        services:
+          email: "ইমেইল"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "কনফিগারেশন"
+        active: "সক্রিয়"
+        all_apps: "সব অ্যাপ্লিকেশন"
+        group_repeats: "পুনরাবৃত্ত বার্তা একত্র করুন"
+        level_info: "তথ্য"
+        level_warning: "সতর্কতা"
+        level_error: "ত্রুটি"
+        created_at: "তৈরির সময়"
+        updated_at: "হালনাগাদের সময়"
+
+        # Telegram specific fields
+        bot_token: "বট টোকেন"
+        chat_id: "চ্যাট ID"
+
+        # Email specific fields
+        smtp_host: "SMTP সার্ভার"
+        smtp_port: "পোর্ট"
+        smtp_username: "SMTP ব্যবহারকারীর নাম"
+        smtp_password: "SMTP পাসওয়ার্ড"
+        smtp_security: "নিরাপত্তা"
+        email_from: "প্রেরক"
+        email_to: "প্রাপক"
+
+        # Discord specific fields
+        webhook_url: "Webhook URL"
+    errors:
+      messages:
+        no_levels_selected: "অন্তত একটি বিজ্ঞপ্তি স্তর নির্বাচন করতে হবে"
+        last_admin: "অন্তত একজন প্রশাসক থাকতে হবে"

@@ -17,3 +17,15 @@ en:
     work_in_progress: "The application is under development, this feature will be available soon. ☺"
     not_readed: "Not Read"
     regenerate: "Regenerate"
+    copy: "Copy"
+    copied: "Copied!"
+    pagination: "Pagination"
+    breadcrumb: "Breadcrumb"
+    first_page: "First"
+    previous_page: "Previous"
+    next_page: "Next"
+    last_page: "Last"
+    form_load_error: "Something went wrong while loading the form."
+  views:
+    pagination:
+      truncate: "&hellip;"

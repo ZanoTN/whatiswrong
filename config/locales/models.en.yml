@@ -14,14 +14,25 @@ en:
         one: "Setting"
         other: "Settings"
       notification:
-        one: "Notification"
-        other: "Notifications"
+        one: "Notification channel"
+        other: "Notification channels"
+      notification_delivery:
+        one: "Notification delivery"
+        other: "Notification deliveries"
     attributes:
+      notification_delivery:
+        status: "Status"
+        created_at: "Sent at"
       user:
         username: "Username"
         password: "Password"
         password_confirmation: "Password Confirmation"
         remember_me: "Remember Me"
+        current_password: "Current Password"
+        admin: "Administrator"
+        language: "Language"
+        theme: "Theme"
+        created_at: "Created At"
       message:
         message: "Message"
         context: "Context"
@@ -41,14 +52,31 @@ en:
         languages:
           en: "English"
           it: "Italian"
+          zh-CN: "Chinese (Simplified)"
+          hi: "Hindi"
+          es: "Spanish"
+          fr: "French"
+          ar: "Arabic"
+          bn: "Bengali"
+          pt: "Portuguese"
+          ru: "Russian"
+          ur: "Urdu"
       notification:
         name: "Name"
         service: "Service"
         services:
           email: "Email"
           telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
         configuration: "Configuration"
         active: "Active"
+        all_apps: "All applications"
+        group_repeats: "Group repeated messages"
+        level_info: "Info"
+        level_warning: "Warning"
+        level_error: "Error"
         created_at: "Created At"
         updated_at: "Updated At"
 
@@ -56,14 +84,18 @@ en:
         bot_token: "Token Bot"
         chat_id: "ID Chat"
 
+        # Email specific fields
+        smtp_host: "SMTP server"
+        smtp_port: "Port"
+        smtp_username: "SMTP username"
+        smtp_password: "SMTP password"
+        smtp_security: "Security"
+        email_from: "Sender"
+        email_to: "Recipients"
+
         # Discord specific fields
         webhook_url: "Webhook URL"
-      app_notification:
-        level_info: "Info"
-        level_warning: "Warning"
-        level_error: "Error"
-        created_at: "Created At"
-        updated_at: "Updated At"
     errors:
       messages:
         no_levels_selected: "At least one notification level must be selected"
+        last_admin: "At least one administrator must remain"

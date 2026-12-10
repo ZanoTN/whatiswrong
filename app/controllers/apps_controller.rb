@@ -1,26 +1,27 @@
 class AppsController < ApplicationController
-  before_action :authenticate_user!
   before_action :set_app, only: [ :edit, :update, :destroy, :regenerate_api_key, :confirm_regenerate_api_key, :confirm_destroy ]
 
   def index
-    @apps = App.order(:name)
+    @search = App.ransack(params.fetch(:q, {}).permit(:name_i_cont, :s))
+    @search.sorts = "name asc" if @search.sorts.empty?
+    @apps = @search.result.page(params[:page]).per(20)
 
-    if params[:search].present?
-      @apps = @apps.where("LOWER(name) LIKE ?", "%#{params[:search]}%")
-    end
-
-    @apps = @apps.page(params[:page]).per(20)
+    # Message stats for the apps on this page: { [app_id, level] => count } and { app_id => count }
+    app_ids = @apps.map(&:id)
+    @level_counts = Message.where(app_id: app_ids, occurred_at: 30.days.ago..).group(:app_id, :level).count
+    @unread_counts = Message.unread_by(Current.user).where(app_id: app_ids).group(:app_id).count
   end
 
   def edit
-    render "_modal"
+    @notifications = Notification.order(:name)
   end
 
   def update
     if @app.update(app_params)
-      redirect_to apps_path, notice: t("custom.app.message.app_updated")
+      redirect_to edit_app_path(@app), notice: t("custom.app.message.app_updated")
     else
-      render "_modal", status: :unprocessable_entity
+      @notifications = Notification.order(:name)
+      render :edit, status: :unprocessable_entity
     end
   end
 
@@ -56,13 +57,13 @@ class AppsController < ApplicationController
     else
       flash[:alert] = t("custom.app.message.api_key_not_regenerated")
     end
-    redirect_to apps_path
+    redirect_to edit_app_path(@app)
   end
 
   private
 
   def app_params
-    params.require(:app).permit(:name, app_notifications_attributes: [ :id, :level_info, :level_warning, :level_error ])
+    params.require(:app).permit(:name, notification_ids: [])
   end
 
   def set_app

@@ -1,0 +1,72 @@
+<% content_for :auto_refresh, "true" %>
+<%= render "layouts/breadcrumb", items: [ Notification.model_name.human(count: :many) ] %>
+
+<div class="page-header">
+  <h1><%= Notification.model_name.human(count: :many) %></h1>
+  <div class="actions">
+    <%= link_to t("custom.notification_delivery.history"), notification_deliveries_path, class: "btn" %>
+    <%= link_to t("custom.notification.new_notification"), new_notification_path, class: "btn primary", data: { turbo_frame: "modal" } %>
+  </div>
+</div>
+
+<section class="card">
+  <%# Search: applied while typing; only the list below is reloaded %>
+  <%= search_form_for @search, html: { class: "card-toolbar",
+                     data: { controller: "auto-submit", turbo_frame: "notifications_list", turbo_action: "advance" } } do |f| %>
+    <div class="search" style="flex-grow: 0; flex-basis: 280px">
+      <%= icon(:search, size: 14) %>
+      <%= f.search_field :name_i_cont, class: "input", placeholder: t("general.search"),
+                           aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>
+    </div>
+  <% end %>
+
+  <%= turbo_frame_tag "notifications_list", data: { turbo_action: "advance" } do %>
+    <div class="card-header">
+      <h2><%= t("custom.notification.count", count: @notifications.total_count) %></h2>
+    </div>
+
+    <% if @notifications.empty? %>
+      <p class="card-empty"><%= t("custom.notification.no_notifications") %></p>
+    <% else %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th><%= sort_link @search, :name %></th>
+              <th class="shrink"><%= sort_link @search, :service %></th>
+              <th class="shrink"><%= t("custom.notification.levels") %></th>
+              <th class="shrink hide-mobile"><%= t("custom.notification.apps") %></th>
+              <th class="shrink"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @notifications.each do |notification| %>
+              <tr>
+                <td>
+                  <strong><%= notification.name %></strong>
+                  <% unless notification.active? %>
+                    <span class="badge"><%= t("custom.setting.inactive") %></span>
+                  <% end %>
+                </td>
+                <td class="shrink"><%= notification.service.humanize %></td>
+                <td class="shrink nowrap"><%= notification_levels(notification) %></td>
+                <td class="shrink nowrap muted hide-mobile">
+                  <%= notification.all_apps? ? Notification.human_attribute_name(:all_apps) : t("custom.notification.apps_count", count: notification.app_notifications.size) %>
+                </td>
+                <td class="shrink right nowrap">
+                  <%= button_to t("custom.notification.send_test"), send_test_notification_path(notification),
+                                class: "btn sm", form: { data: { turbo_frame: "_top" } } %>
+                  <%= link_to t("general.edit"), edit_notification_path(notification), class: "btn sm", data: { turbo_frame: "modal" } %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+
+    <% if @notifications.total_pages > 1 %>
+      <div class="card-footer"><%= paginate @notifications, window: 2 %></div>
+    <% end %>
+  <% end %>
+</section>

@@ -1,0 +1,125 @@
+ar:
+  activerecord:
+    models:
+      user:
+        zero: "المستخدمون"
+        one: "مستخدم"
+        two: "المستخدمون"
+        few: "المستخدمون"
+        many: "المستخدمون"
+        other: "المستخدمون"
+      app:
+        zero: "التطبيقات"
+        one: "تطبيق"
+        two: "التطبيقات"
+        few: "التطبيقات"
+        many: "التطبيقات"
+        other: "التطبيقات"
+      message:
+        zero: "الرسائل"
+        one: "رسالة"
+        two: "الرسائل"
+        few: "الرسائل"
+        many: "الرسائل"
+        other: "الرسائل"
+      setting:
+        zero: "الإعدادات"
+        one: "إعداد"
+        two: "الإعدادات"
+        few: "الإعدادات"
+        many: "الإعدادات"
+        other: "الإعدادات"
+      notification:
+        zero: "قنوات الإشعارات"
+        one: "قناة إشعارات"
+        two: "قنوات الإشعارات"
+        few: "قنوات الإشعارات"
+        many: "قنوات الإشعارات"
+        other: "قنوات الإشعارات"
+      notification_delivery:
+        zero: "عمليات إرسال الإشعارات"
+        one: "إرسال إشعار"
+        two: "عمليات إرسال الإشعارات"
+        few: "عمليات إرسال الإشعارات"
+        many: "عمليات إرسال الإشعارات"
+        other: "عمليات إرسال الإشعارات"
+    attributes:
+      notification_delivery:
+        status: "الحالة"
+        created_at: "وقت الإرسال"
+      user:
+        username: "اسم المستخدم"
+        password: "كلمة المرور"
+        password_confirmation: "تأكيد كلمة المرور"
+        remember_me: "تذكّرني"
+        current_password: "كلمة المرور الحالية"
+        admin: "مسؤول"
+        language: "اللغة"
+        theme: "السمة"
+        created_at: "تاريخ الإنشاء"
+      message:
+        message: "الرسالة"
+        context: "السياق"
+        level: "المستوى"
+        occurred_at: "وقت الحدوث"
+        backtrace: "تتبّع الأخطاء"
+      app:
+        name: "الاسم"
+        api_key: "مفتاح API"
+        last_used_at: "آخر استخدام"
+      setting:
+        default_theme: "السمة الافتراضية"
+        default_themes:
+          light: "فاتحة"
+          dark: "داكنة"
+        language: "اللغة"
+        languages:
+          en: "الإنجليزية"
+          zh-CN: "الصينية المبسطة"
+          hi: "الهندية"
+          es: "الإسبانية"
+          fr: "الفرنسية"
+          ar: "العربية"
+          bn: "البنغالية"
+          pt: "البرتغالية"
+          ru: "الروسية"
+          ur: "الأردية"
+          it: "الإيطالية"
+      notification:
+        name: "الاسم"
+        service: "الخدمة"
+        services:
+          email: "البريد الإلكتروني"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "الإعدادات"
+        active: "نشط"
+        all_apps: "جميع التطبيقات"
+        group_repeats: "تجميع الرسائل المتكررة"
+        level_info: "معلومات"
+        level_warning: "تحذير"
+        level_error: "خطأ"
+        created_at: "تاريخ الإنشاء"
+        updated_at: "تاريخ التحديث"
+
+        # Telegram specific fields
+        bot_token: "رمز البوت"
+        chat_id: "معرّف الدردشة"
+
+        # Email specific fields
+        smtp_host: "خادم SMTP"
+        smtp_port: "المنفذ"
+        smtp_username: "اسم مستخدم SMTP"
+        smtp_password: "كلمة مرور SMTP"
+        smtp_security: "الأمان"
+        email_from: "المرسل"
+        email_to: "المستلمون"
+
+        # Discord specific fields
+        webhook_url: "عنوان URL للـ Webhook"
+    errors:
+      messages:
+        no_levels_selected: "يجب اختيار مستوى إشعار واحد على الأقل"
+        last_admin: "يجب أن يبقى مسؤول واحد على الأقل"

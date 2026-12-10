@@ -1,0 +1,101 @@
+es:
+  activerecord:
+    models:
+      user:
+        one: "Usuario"
+        other: "Usuarios"
+      app:
+        one: "Aplicación"
+        other: "Aplicaciones"
+      message:
+        one: "Mensaje"
+        other: "Mensajes"
+      setting:
+        one: "Ajuste"
+        other: "Ajustes"
+      notification:
+        one: "Canal de notificación"
+        other: "Canales de notificación"
+      notification_delivery:
+        one: "Envío de notificación"
+        other: "Envíos de notificaciones"
+    attributes:
+      notification_delivery:
+        status: "Estado"
+        created_at: "Enviada el"
+      user:
+        username: "Nombre de usuario"
+        password: "Contraseña"
+        password_confirmation: "Confirmación de contraseña"
+        remember_me: "Recordarme"
+        current_password: "Contraseña actual"
+        admin: "Administrador"
+        language: "Idioma"
+        theme: "Tema"
+        created_at: "Creado el"
+      message:
+        message: "Mensaje"
+        context: "Contexto"
+        level: "Nivel"
+        occurred_at: "Ocurrido el"
+        backtrace: "Backtrace"
+      app:
+        name: "Nombre"
+        api_key: "API Key"
+        last_used_at: "Último uso"
+      setting:
+        default_theme: "Tema predeterminado"
+        default_themes:
+          light: "Claro"
+          dark: "Oscuro"
+        language: "Idioma"
+        languages:
+          en: "Inglés"
+          zh-CN: "Chino (simplificado)"
+          hi: "Hindi"
+          es: "Español"
+          fr: "Francés"
+          ar: "Árabe"
+          bn: "Bengalí"
+          pt: "Portugués"
+          ru: "Ruso"
+          ur: "Urdu"
+          it: "Italiano"
+      notification:
+        name: "Nombre"
+        service: "Servicio"
+        services:
+          email: "Correo electrónico"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "Configuración"
+        active: "Activo"
+        all_apps: "Todas las aplicaciones"
+        group_repeats: "Agrupar mensajes repetidos"
+        level_info: "Info"
+        level_warning: "Advertencia"
+        level_error: "Error"
+        created_at: "Creado el"
+        updated_at: "Actualizado el"
+
+        # Telegram specific fields
+        bot_token: "Token del bot"
+        chat_id: "ID del chat"
+
+        # Email specific fields
+        smtp_host: "Servidor SMTP"
+        smtp_port: "Puerto"
+        smtp_username: "Usuario SMTP"
+        smtp_password: "Contraseña SMTP"
+        smtp_security: "Seguridad"
+        email_from: "Remitente"
+        email_to: "Destinatarios"
+
+        # Discord specific fields
+        webhook_url: "URL del webhook"
+    errors:
+      messages:
+        no_levels_selected: "Debe seleccionarse al menos un nivel de notificación"
+        last_admin: "Debe quedar al menos un administrador"

@@ -1,23 +1,7 @@
 module MessagesHelper
-  def level_class(message)
-    case message.level
-    when 'warning'
-      'badge bg-orange-lt text-orange-lt-fg text-uppercase'
-    when 'error'
-      'badge bg-red-lt text-red-lt-fg text-uppercase'
-    else
-      'badge bg-blue-lt text-blue-lt-fg text-uppercase'
-    end
-  end
-
-  def card_top_class(message)
-    case message.level
-    when 'warning'
-      'card-status-top bg-warning'
-    when 'error'
-      'card-status-top bg-danger'
-    else
-      'card-status-top bg-info'
-    end
+  # CSS classes of the badge for a message level; accepts a Message or a level name
+  def level_class(message_or_level)
+    level = message_or_level.respond_to?(:level) ? message_or_level.level : message_or_level.to_s
+    "badge #{level.in?(%w[error warning]) ? level : "info"}"
   end
 end

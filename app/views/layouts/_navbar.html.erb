@@ -1,85 +1,73 @@
-<% if is_demo_version? %>
-  <p class="text-center fs-4 w-100 mb-0 py-1 bg-blue">
-    <%= t("custom.demo.this_is_demo_version") %>
-  </p>
-<% end %>
+<% unread = Message.unread_by(Current.user).count %>
+<aside class="sidebar" data-controller="navbar" data-navbar-open-class="is-open" data-action="keydown.esc->navbar#close">
+  <div class="sidebar-top">
+    <%= link_to root_path, class: "brand" do %>
+      <%= image_tag "icon.png", alt: "", width: 24, height: 24 %>
+      WhatIsWrong
+    <% end %>
 
-<% if current_user.present? %>
-  <header class="navbar navbar-expand-md d-print-none">
-    <div class="container-xxl">
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbar-menu"
-        aria-controls="navbar-menu"
-        aria-expanded="false"
-        aria-label="Toggle navigation"
-      >
-        <span class="navbar-toggler-icon"></span>
-      </button>
+    <%# Mobile only: shows/hides the menu below %>
+    <button type="button" class="nav-toggle" aria-controls="sidebar-menu" aria-expanded="false"
+            aria-label="<%= t("custom.navbar.toggle_menu") %>"
+            data-navbar-target="toggle" data-action="navbar#toggle">
+      <% if unread.positive? %><span class="badge"><%= unread %></span><% end %>
+      <%= icon(:menu, size: 20) %>
+    </button>
+  </div>
 
-
-      <%# Navbar Brand / Logo %>
-      <%= link_to root_path, class: "navbar-brand me-3 ms-md-0 ms-2" do %>
-        <img src="/icon.png" alt="WhatIsWrong" class="navbar-brand-image" style="height: 28px; width: 28px;" />
-        <h1 class="my-auto">WhatIsWrong</h1>
+  <div class="sidebar-menu" id="sidebar-menu">
+    <%= link_to messages_path, class: "nav-link", aria: { current: (current_controller_in_url?("messages") ? "page" : nil) } do %>
+      <%= icon(:messages) %>
+      <%= Message.model_name.human(count: 2) %>
+      <% if unread.positive? %>
+        <span class="badge" title="<%= t("custom.dashboard.unread") %>"><%= unread %></span>
       <% end %>
+    <% end %>
 
-      <%# Navbar user dropdown %>
-      <div class="navbar-nav flex-row order-md-last ms-auto">
-        <div class="nav-item dropdown">
-          <a
-            href="#"
-            class="nav-link d-flex lh-1 text-reset"
-            data-bs-toggle="dropdown"
-            aria-label="Open user menu"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-user"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2" /></svg>
-            <div class="d-none d-xl-block ps-2">
-              <p class="fw-bold my-auto"><%= current_user.username %></p>
-            </div>
-          </a>
-          <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <%= link_to t("custom.navbar.profile"), me_users_path, class: "dropdown-item" %>
-            <%= link_to t("custom.navbar.feedback"), "https://github.com/ZanoTN/whatiswrong", class: "dropdown-item", target: "_blank", rel: "noopener" %>
-            <%= link_to t("custom.navbar.api_documentation"), api_docs_path, class: "dropdown-item" %>
-            <div class="dropdown-divider"></div>
-            <%= link_to t("custom.navbar.logout"), confirm_logout_path, class: "dropdown-item text-danger", data: { turbo_frame: "confirm_modal" } %>
-            <%#= button_to t("custom.navbar.logout"), destroy_user_session_path, method: :delete, data: { turbo_method: :delete, turbo_confirm: t("custom.navbar.are_you_sure_logout") }, class: "dropdown-item text-danger" %>
-          </div>
-        </div>
-      </div>
+    <%= link_to apps_path, class: "nav-link", aria: { current: (current_controller_in_url?("apps") ? "page" : nil) } do %>
+      <%= icon(:apps) %>
+      <%= App.model_name.human(count: 2) %>
+    <% end %>
 
-      <%# Navbar Menu %>
-      <div class="collapse navbar-collapse" id="navbar-menu">
-        <ul class="navbar-nav">
-          <li class="nav-item <%= current_controller_in_url?("messages") ? "active" : "" %>">
-            <%= link_to messages_path, class: "nav-link" do %>
-              <span class="nav-link-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-message"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M8 9h8" /><path d="M8 13h6" /><path d="M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" /></svg>
-              </span>
-              <span class="nav-link-title"><%= Message.model_name.human(count: 2) %></span>
-            <% end %>
-          </li>
-          <li class="nav-item <%= current_controller_in_url?("apps") ? "active" : "" %>">
-            <%= link_to apps_path, class: "nav-link" do %>
-              <span class="nav-link-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-sitemap"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M3 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M15 15m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M9 3m0 2a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v2a2 2 0 0 1 -2 2h-2a2 2 0 0 1 -2 -2z" /><path d="M6 15v-1a2 2 0 0 1 2 -2h8a2 2 0 0 1 2 2v1" /><path d="M12 9l0 3" /></svg>
-              </span>
-              <span class="nav-link-title"><%= App.model_name.human(count: 2) %></span>
-            <% end %>
-          </li>
-          <li class="nav-item <%= current_controller_in_url?("settings") ? "active" : "" %>">
-            <%= link_to settings_path, class: "nav-link" do %>
-              <span class="nav-link-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-settings-2"><path stroke="none" d="M0 0h24v24H0z" fill="none"/><path d="M19.875 6.27a2.225 2.225 0 0 1 1.125 1.948v7.284c0 .809 -.443 1.555 -1.158 1.948l-6.75 4.27a2.269 2.269 0 0 1 -2.184 0l-6.75 -4.27a2.225 2.225 0 0 1 -1.158 -1.948v-7.285c0 -.809 .443 -1.554 1.158 -1.947l6.75 -3.98a2.33 2.33 0 0 1 2.25 0l6.75 3.98h-.033z" /><path d="M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /></svg>
-              </span>
-              <span class="nav-link-title"><%= Setting.model_name.human(count: 2) %></span>
-            <% end %>
-          </li>
-        </ul>
+    <%= link_to notifications_path, class: "nav-link", aria: { current: (current_controller_in_url?("notifications") ? "page" : nil) } do %>
+      <%= icon(:bell) %>
+      <%= Notification.model_name.human(count: 2) %>
+    <% end %>
+
+    <% if Current.user.admin? %>
+      <%= link_to users_path, class: "nav-link", aria: { current: (current_controller_in_url?("users") ? "page" : nil) } do %>
+        <%= icon(:users) %>
+        <%= User.model_name.human(count: 2) %>
+      <% end %>
+    <% end %>
+
+    <%# User menu: native <details>, opens upwards (inline on mobile) %>
+    <details class="user-menu">
+      <summary class="nav-link" aria-label="<%= t("custom.navbar.user_menu") %>">
+        <span class="avatar"><%= Current.user.username.first %></span>
+        <span class="user-name"><%= Current.user.username %></span>
+        <%= icon(:chevron_up, size: 16) %>
+      </summary>
+      <div class="dropdown">
+        <p class="dropdown-label"><%= t("custom.navbar.signed_in_as_html", username: Current.user.username) %></p>
+        <%= link_to settings_path, class: "nav-link", aria: { current: (current_controller_in_url?("settings") ? "page" : nil) } do %>
+          <%= icon(:settings, size: 16) %>
+          <%= Setting.model_name.human(count: :many) %>
+        <% end %>
+        <%= link_to api_docs_path, class: "nav-link" do %>
+          <%= icon(:terminal, size: 16) %>
+          <%= t("custom.navbar.api_documentation") %>
+        <% end %>
+        <%= link_to "https://github.com/ZanoTN/whatiswrong", class: "nav-link", target: "_blank", rel: "noopener" do %>
+          <%= icon(:external, size: 16) %>
+          <%= t("custom.navbar.feedback") %>
+        <% end %>
+        <hr>
+        <%= link_to confirm_logout_path, class: "nav-link text-error", data: { turbo_frame: "confirm_modal" } do %>
+          <%= icon(:logout, size: 16) %>
+          <%= t("custom.navbar.logout") %>
+        <% end %>
       </div>
-    </div>
-  </header>
-<% end %>
+    </details>
+  </div>
+</aside>

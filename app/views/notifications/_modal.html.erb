@@ -1,90 +1,142 @@
 <%= turbo_frame_tag "modal" do %>
-	<div class="modal-content-custom" data-controller="modal">
-		<div class="card shadow" data-controller="notification-service">
-			<div class="card-header">
-				<h4 class="card-title mb-0">
-					<% if @notification.new_record? %>
-						<%= t("custom.notification.new_notification") %>
-					<% else %>
-						<%= t("custom.notification.edit_notification", notification_title: @notification.name) %>
-					<% end %>
-			</div>
-			<%= form_with(model: @notification, data: { controller: "modal-form", modal_form_target: "form" }) do |form| %>
-				<div class="card-body">
-					<%= render "layouts/form_errors", model: @notification %>
+  <div class="modal" data-controller="modal">
+    <div class="modal-backdrop" data-action="click->modal#close"></div>
+    <section class="card" role="dialog" aria-modal="true" aria-labelledby="notification_modal_title" data-controller="notification-service">
+      <div class="card-header">
+        <h2 id="notification_modal_title">
+          <% if @notification.new_record? %>
+            <%= t("custom.notification.new_notification") %>
+          <% else %>
+            <%= t("custom.notification.edit_notification", notification_title: @notification.name) %>
+          <% end %>
+        </h2>
+      </div>
 
-					<div class="row g-3">
-						<div class="col-12">
-							<%= form.label :name, class: "form-label" %>
-							<%= form.text_field :name, class: "form-control", required: true %>
-						</div>
+      <%= form_with(model: @notification, data: { controller: "modal-form", modal_form_target: "form" }) do |form| %>
+        <div class="card-body">
+          <%= render "layouts/form_errors", model: @notification %>
 
-						<div class="col-12">
-							<div class="form-check">
-								<%= form.check_box :active, class: "form-check-input" %>
-								<%= form.label :active, class: "form-check-label" %>
-							</div>
-						</div>
+          <div class="field wide">
+            <%= form.label :name %>
+            <%= form.text_field :name, required: true, class: "input" %>
+          </div>
 
-						<div class="col-12">
-							<%= form.label :service, class: "form-label" %>
-							<%= form.select :service,
-															Notification.enum_options(:service),
-															{},
-															class: "form-select #{'disabled' unless @notification.new_record?}",
-															required: true,
-															disabled: !@notification.new_record?,
-															data: {
-																notification_service_target: "serviceFormInput",
-															} %>
+          <label class="check">
+            <%= form.check_box :active %>
+            <%= Notification.human_attribute_name(:active) %>
+          </label>
 
-						</div>
+          <fieldset class="field wide">
+            <legend><%= t("custom.notification.levels") %></legend>
+            <div class="checks">
+              <% Notification::LEVELS.each do |level| %>
+                <label class="check">
+                  <%= form.check_box "level_#{level}" %>
+                  <%= Notification.human_attribute_name("level_#{level}") %>
+                </label>
+              <% end %>
+            </div>
+          </fieldset>
 
-						<%# Telegram specific fields %>
-						<div class="col-12 telegram-fields">
-							<%= form.label :bot_token, class: "form-label" %>
-							<%= form.password_field :bot_token, class: "form-control", value: @notification.bot_token %>
-						</div>
-						<div class="col-12 telegram-fields">
-							<%= form.label :chat_id, class: "form-label" %>
-							<%= form.number_field :chat_id, class: "form-control" %>
-						</div>
-						<div class="col-12 telegram-fields">
-							<a class="link link-secondary" href="https://gist.github.com/nafiesl/4ad622f344cd1dc3bb1ecbe468ff9f8a" target="_blank" rel="noopener noreferrer">
-								<%= t("custom.notification.telegram.how_create_bot") %>
-							</a>
-						</div>
+          <div class="field wide">
+            <label class="check">
+              <%= form.check_box :all_apps %>
+              <%= Notification.human_attribute_name(:all_apps) %>
+            </label>
+            <p class="help"><%= t("custom.notification.all_apps_help") %></p>
+          </div>
 
-						<%# Discord specific fields %>
-						<div class="col-12 discord-fields">
-							<%= form.label :webhook_url, class: "form-label" %>
-							<%= form.password_field :webhook_url, class: "form-control", value: @notification.webhook_url %>
-						</div>
-						<div class="col-12 discord-fields">
-							<a class="link link-secondary" href="https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks" target="_blank" rel="noopener noreferrer">
-								<%= t("custom.notification.discord.how_create_webhook") %>
-							</a>
-						</div>
-					</div>
-				</div>
-				<div class="card-footer d-flex flex-row justify-content-between align-items-center">
-					<%= link_to t("general.cancel"), "", class: "link link-secondary", data: { action: "modal#close" } %>
-					<% if @notification.new_record? %>
-						<%= form.submit t("general.create"), class: "btn btn-azure" %>
-					<% else %>
-						<div>
-							<%= form.submit t("general.save"), class: "btn btn-azure" %>
-							<%= link_to t("general.delete"), confirm_delete_notification_path(@notification), 
-																							data: { 
-																								turbo_frame: "confirm_modal",
-																							},
-																							class: "btn btn-danger ms-2" %>
-						</div>
-					<% end %>
-				</div>
-			<% end %>
-		</div>
-	</div>
+          <div class="field wide">
+            <label class="check">
+              <%= form.check_box :group_repeats %>
+              <%= Notification.human_attribute_name(:group_repeats) %>
+            </label>
+            <p class="help"><%= t("custom.notification.group_repeats_help", minutes: Rails.configuration.x.notification_window.in_minutes.to_i) %></p>
+          </div>
 
-	<div class="modal-background-custom"></div>
+          <div class="field wide">
+            <%= form.label :service %>
+            <%= form.select :service, Notification.enum_options(:service), {},
+                            required: true, disabled: !@notification.new_record?, class: "input",
+                            data: { notification_service_target: "serviceFormInput" } %>
+          </div>
+
+          <%# Service specific fields: the JS shows only the block whose class is "<service>-fields" %>
+          <div class="stack telegram-fields">
+            <div class="field wide">
+              <%= form.label :bot_token %>
+              <%= form.password_field :bot_token, placeholder: ("••••••••" if @notification.persisted? && @notification.bot_token.present?), class: "input" %>
+            </div>
+            <div class="field wide">
+              <%= form.label :chat_id %>
+              <%= form.number_field :chat_id, class: "input" %>
+              <p class="help">
+                <a href="https://gist.github.com/nafiesl/4ad622f344cd1dc3bb1ecbe468ff9f8a" target="_blank" rel="noopener noreferrer"><%= t("custom.notification.telegram.how_create_bot") %></a>
+              </p>
+            </div>
+          </div>
+
+          <div class="stack email-fields">
+            <div class="field wide">
+              <%= form.label :email_to %>
+              <%= form.text_field :email_to, class: "input", placeholder: "alerts@example.com, team@example.com" %>
+              <p class="help"><%= t("custom.notification.email.recipients_help") %></p>
+            </div>
+            <div class="field wide">
+              <%= form.label :email_from %>
+              <%= form.email_field :email_from, class: "input", placeholder: "whatiswrong@example.com" %>
+            </div>
+            <div class="input-group">
+              <div class="field wide" style="flex: 1">
+                <%= form.label :smtp_host %>
+                <%= form.text_field :smtp_host, class: "input", placeholder: "smtp.example.com" %>
+              </div>
+              <div class="field" style="flex: 0 0 110px">
+                <%= form.label :smtp_port %>
+                <%= form.number_field :smtp_port, class: "input", min: 1, max: 65535, placeholder: "587" %>
+              </div>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_security %>
+              <%= form.select :smtp_security,
+                              Notification::SMTP_SECURITIES.map { |value| [ t("custom.notification.email.securities.#{value}"), value ] },
+                              {}, class: "input" %>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_username %>
+              <%= form.text_field :smtp_username, class: "input", autocomplete: "off" %>
+            </div>
+            <div class="field wide">
+              <%= form.label :smtp_password %>
+              <%= form.password_field :smtp_password, placeholder: ("••••••••" if @notification.persisted? && @notification.smtp_password.present?), class: "input", autocomplete: "new-password" %>
+              <p class="help"><%= t("custom.notification.email.auth_help") %></p>
+            </div>
+          </div>
+
+          <div class="stack discord-fields slack-fields webhook-fields">
+            <div class="field wide">
+              <%= form.label :webhook_url %>
+              <%= form.password_field :webhook_url, placeholder: ("••••••••" if @notification.persisted? && @notification.webhook_url.present?), class: "input" %>
+              <p class="help discord-fields">
+                <a href="https://support.discord.com/hc/en-us/articles/228383668-Intro-to-Webhooks" target="_blank" rel="noopener noreferrer"><%= t("custom.notification.discord.how_create_webhook") %></a>
+              </p>
+              <p class="help slack-fields">
+                <a href="https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/" target="_blank" rel="noopener noreferrer"><%= t("custom.notification.slack.how_create_webhook") %></a>
+              </p>
+              <p class="help webhook-fields"><%= t("custom.notification.webhook.payload_help") %></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn ghost" data-action="modal#close"><%= t("general.cancel") %></button>
+          <% if @notification.persisted? %>
+            <%= link_to t("general.delete"), confirm_delete_notification_path(@notification),
+                        class: "btn danger", data: { turbo_frame: "confirm_modal" } %>
+          <% end %>
+          <%= form.button (@notification.persisted? ? t("general.save") : t("general.create")), type: "submit", name: nil, class: "btn primary" %>
+        </div>
+      <% end %>
+    </section>
+  </div>
 <% end %>

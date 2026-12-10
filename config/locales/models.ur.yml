@@ -1,0 +1,101 @@
+ur:
+  activerecord:
+    models:
+      user:
+        one: "صارف"
+        other: "صارفین"
+      app:
+        one: "ایپلیکیشن"
+        other: "ایپلیکیشنز"
+      message:
+        one: "پیغام"
+        other: "پیغامات"
+      setting:
+        one: "ترتیب"
+        other: "ترتیبات"
+      notification:
+        one: "اطلاعی چینل"
+        other: "اطلاعی چینلز"
+      notification_delivery:
+        one: "اطلاع کی ترسیل"
+        other: "اطلاعات کی ترسیلات"
+    attributes:
+      notification_delivery:
+        status: "حالت"
+        created_at: "بھیجنے کا وقت"
+      user:
+        username: "صارف نام"
+        password: "پاس ورڈ"
+        password_confirmation: "پاس ورڈ کی تصدیق"
+        remember_me: "مجھے یاد رکھیں"
+        current_password: "موجودہ پاس ورڈ"
+        admin: "منتظم"
+        language: "زبان"
+        theme: "تھیم"
+        created_at: "بنانے کا وقت"
+      message:
+        message: "پیغام"
+        context: "سیاق و سباق"
+        level: "سطح"
+        occurred_at: "وقوع کا وقت"
+        backtrace: "Backtrace"
+      app:
+        name: "نام"
+        api_key: "API Key"
+        last_used_at: "آخری استعمال"
+      setting:
+        default_theme: "طے شدہ تھیم"
+        default_themes:
+          light: "ہلکا"
+          dark: "گہرا"
+        language: "زبان"
+        languages:
+          en: "انگریزی"
+          zh-CN: "چینی (آسان)"
+          hi: "ہندی"
+          es: "ہسپانوی"
+          fr: "فرانسیسی"
+          ar: "عربی"
+          bn: "بنگالی"
+          pt: "پرتگالی"
+          ru: "روسی"
+          ur: "اردو"
+          it: "اطالوی"
+      notification:
+        name: "نام"
+        service: "سروس"
+        services:
+          email: "ای میل"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "ترتیب کاری"
+        active: "فعال"
+        all_apps: "تمام ایپلیکیشنز"
+        group_repeats: "دہرائے گئے پیغامات کو یکجا کریں"
+        level_info: "معلومات"
+        level_warning: "انتباہ"
+        level_error: "خرابی"
+        created_at: "بنانے کا وقت"
+        updated_at: "اپ ڈیٹ کا وقت"
+
+        # Telegram specific fields
+        bot_token: "بوٹ ٹوکن"
+        chat_id: "چیٹ ID"
+
+        # Email specific fields
+        smtp_host: "SMTP سرور"
+        smtp_port: "پورٹ"
+        smtp_username: "SMTP صارف نام"
+        smtp_password: "SMTP پاس ورڈ"
+        smtp_security: "سیکیورٹی"
+        email_from: "بھیجنے والا"
+        email_to: "وصول کنندگان"
+
+        # Discord specific fields
+        webhook_url: "Webhook URL"
+    errors:
+      messages:
+        no_levels_selected: "کم از کم ایک اطلاعی سطح منتخب کرنا لازمی ہے"
+        last_admin: "کم از کم ایک منتظم کا رہنا ضروری ہے"

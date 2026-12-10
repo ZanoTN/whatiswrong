@@ -1,0 +1,101 @@
+hi:
+  activerecord:
+    models:
+      user:
+        one: "उपयोगकर्ता"
+        other: "उपयोगकर्ता"
+      app:
+        one: "एप्लिकेशन"
+        other: "एप्लिकेशन"
+      message:
+        one: "संदेश"
+        other: "संदेश"
+      setting:
+        one: "सेटिंग"
+        other: "सेटिंग"
+      notification:
+        one: "सूचना चैनल"
+        other: "सूचना चैनल"
+      notification_delivery:
+        one: "सूचना डिलीवरी"
+        other: "सूचना डिलीवरी"
+    attributes:
+      notification_delivery:
+        status: "स्थिति"
+        created_at: "भेजने का समय"
+      user:
+        username: "उपयोगकर्ता नाम"
+        password: "पासवर्ड"
+        password_confirmation: "पासवर्ड की पुष्टि"
+        remember_me: "मुझे याद रखें"
+        current_password: "मौजूदा पासवर्ड"
+        admin: "व्यवस्थापक"
+        language: "भाषा"
+        theme: "थीम"
+        created_at: "निर्माण समय"
+      message:
+        message: "संदेश"
+        context: "संदर्भ"
+        level: "स्तर"
+        occurred_at: "घटना का समय"
+        backtrace: "Backtrace"
+      app:
+        name: "नाम"
+        api_key: "API Key"
+        last_used_at: "अंतिम उपयोग"
+      setting:
+        default_theme: "डिफ़ॉल्ट थीम"
+        default_themes:
+          light: "लाइट"
+          dark: "डार्क"
+        language: "भाषा"
+        languages:
+          en: "अंग्रेज़ी"
+          zh-CN: "चीनी (सरलीकृत)"
+          hi: "हिन्दी"
+          es: "स्पेनिश"
+          fr: "फ़्रेंच"
+          ar: "अरबी"
+          bn: "बंगाली"
+          pt: "पुर्तगाली"
+          ru: "रूसी"
+          ur: "उर्दू"
+          it: "इतालवी"
+      notification:
+        name: "नाम"
+        service: "सेवा"
+        services:
+          email: "ईमेल"
+          telegram: "Telegram"
+          discord: "Discord"
+          slack: "Slack"
+          webhook: "Webhook"
+        configuration: "कॉन्फ़िगरेशन"
+        active: "सक्रिय"
+        all_apps: "सभी एप्लिकेशन"
+        group_repeats: "दोहराए गए संदेशों को समूहित करें"
+        level_info: "जानकारी"
+        level_warning: "चेतावनी"
+        level_error: "त्रुटि"
+        created_at: "निर्माण समय"
+        updated_at: "अपडेट समय"
+
+        # Telegram specific fields
+        bot_token: "बॉट टोकन"
+        chat_id: "चैट ID"
+
+        # Email specific fields
+        smtp_host: "SMTP सर्वर"
+        smtp_port: "पोर्ट"
+        smtp_username: "SMTP उपयोगकर्ता नाम"
+        smtp_password: "SMTP पासवर्ड"
+        smtp_security: "सुरक्षा"
+        email_from: "प्रेषक"
+        email_to: "प्राप्तकर्ता"
+
+        # Discord specific fields
+        webhook_url: "Webhook URL"
+    errors:
+      messages:
+        no_levels_selected: "कम से कम एक सूचना स्तर चुनना आवश्यक है"
+        last_admin: "कम से कम एक व्यवस्थापक रहना चाहिए"

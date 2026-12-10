@@ -1,0 +1,46 @@
+<%# New or edited user %>
+<%= turbo_frame_tag "modal" do %>
+  <div class="modal" data-controller="modal">
+    <div class="modal-backdrop" data-action="click->modal#close"></div>
+    <section class="card" role="dialog" aria-modal="true" aria-labelledby="user_modal_title">
+      <div class="card-header">
+        <h2 id="user_modal_title"><%= t(@user.new_record? ? "custom.user.new_user" : "custom.user.edit_user") %></h2>
+      </div>
+
+      <%= form_with(model: @user, data: { controller: "modal-form", modal_form_target: "form" }) do |form| %>
+        <div class="card-body">
+          <%= render "layouts/form_errors", model: @user %>
+
+          <div class="field wide">
+            <%= form.label :username %>
+            <%= form.text_field :username, required: true, autofocus: true, autocomplete: "off", class: "input", aria: { invalid: (@user.errors[:username].any? || nil) } %>
+          </div>
+
+          <div class="field wide">
+            <%= form.label :password %>
+            <%= form.password_field :password, required: @user.new_record?, minlength: 8, autocomplete: "new-password", class: "input",
+                                     aria: { invalid: (@user.errors[:password].any? || nil), describedby: "user-password-help" } %>
+            <p class="help" id="user-password-help">
+              <%= t("custom.auth.password_min_length", count: 8) %><% unless @user.new_record? %> · <%= t("custom.user.password_blank_keeps") %><% end %>
+            </p>
+          </div>
+
+          <div class="field wide">
+            <%= form.label :password_confirmation %>
+            <%= form.password_field :password_confirmation, required: @user.new_record?, autocomplete: "new-password", class: "input", aria: { invalid: (@user.errors[:password_confirmation].any? || nil) } %>
+          </div>
+
+          <label class="check">
+            <%= form.check_box :admin, disabled: @user == Current.user %>
+            <%= User.human_attribute_name(:admin) %>
+          </label>
+        </div>
+
+        <div class="card-footer">
+          <button type="button" class="btn ghost" data-action="modal#close"><%= t("general.cancel") %></button>
+          <%= form.button t(@user.new_record? ? "general.create" : "general.save"), type: "submit", name: nil, class: "btn primary" %>
+        </div>
+      <% end %>
+    </section>
+  </div>
+<% end %>

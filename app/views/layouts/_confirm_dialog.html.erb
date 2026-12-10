@@ -1,0 +1,26 @@
+<%# Standard confirmation dialog (see "UI conventions" in CLAUDE.md).
+  Locals:
+    message:      text of the question
+    action_label: label of the confirm button
+    url:          target of the confirm button
+    method:       HTTP method of the confirm button (:delete, :put, ...)
+    danger:       true for destructive/irreversible actions (default: true)
+    data:         extra data attributes for the confirm button (default: turbo_frame "_top")
+-%>
+<% danger = local_assigns.fetch(:danger, true) %>
+<% data = local_assigns.fetch(:data, { turbo_frame: "_top" }) %>
+<%= turbo_frame_tag "confirm_modal" do %>
+  <div class="modal small" data-controller="modal" data-modal-type-value="confirm_modal">
+    <div class="modal-backdrop" data-action="click->modal#close"></div>
+    <section class="card" role="alertdialog" aria-modal="true">
+      <div class="card-body"><p><%= message %></p></div>
+      <div class="card-footer">
+        <button type="button" class="btn ghost" data-action="modal#close"><%= t("general.cancel") %></button>
+        <%= button_to action_label, url,
+                      method: method,
+                      data: { turbo_method: method }.merge(data),
+                      class: [ "btn", (danger ? "danger solid" : "primary") ] %>
+      </div>
+    </section>
+  </div>
+<% end %>

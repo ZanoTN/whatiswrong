@@ -24,15 +24,21 @@ module Whatiswrong
     config.time_zone = "UTC"
 
     config.i18n.default_locale = :en
-    config.i18n.available_locales = [ :en, :it ]
+    config.i18n.available_locales = [ :en, :"zh-CN", :hi, :es, :fr, :ar, :bn, :pt, :ru, :ur, :it ]
     config.i18n.load_path += Dir[Rails.root.join("config", "locales", "**", "*.{rb,yml}")]
 
     # config.eager_load_paths << Rails.root.join("extras")
+
+    # Public address of this application, used for the links in notifications.
+    # APP_HOST is a host ("errors.example.com", "192.168.1.10:8085") or a URL ("https://errors.example.com").
+    config.default_host = ENV["APP_HOST"].presence
 
     #  Se logger to max 25mb files with 5 rotated files
     config.logger = ActiveSupport::Logger.new(
       Rails.root.join("log", "#{Rails.env}.log"), 5,
       25 * 1024 * 1024
     )
+    # Notification channels that group repeated messages send the same error at most once in this window
+    config.x.notification_window = 5.minutes
   end
 end

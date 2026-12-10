@@ -1,0 +1,24 @@
+<h2 style="margin: 0 0 8px"><%= @message.app.name %></h2>
+<p style="margin: 0 0 12px; font-size: 16px"><strong><%= @message.level.upcase %></strong>: <%= @message.message %></p>
+
+<% if @repeated %>
+  <p style="margin: 0 0 12px"><strong><%= @repeated %></strong></p>
+<% end %>
+
+<p style="margin: 0 0 12px; color: #666">
+  <%= Message.human_attribute_name(:occurred_at) %>: <%= ApplicationHelper.format_datetime(@message.occurred_at) %>
+</p>
+
+<% if @url %>
+  <p style="margin: 0 0 16px"><%= link_to t("custom.notification.email.view_message"), @url %></p>
+<% end %>
+
+<% if @message.context.present? %>
+  <h3 style="margin: 16px 0 4px"><%= Message.human_attribute_name(:context) %></h3>
+  <pre style="margin: 0; padding: 8px; background: #f4f4f4; white-space: pre-wrap; word-break: break-all"><%= @message.filtered_context %></pre>
+<% end %>
+
+<% if @message.backtrace.present? %>
+  <h3 style="margin: 16px 0 4px"><%= Message.human_attribute_name(:backtrace) %></h3>
+  <pre style="margin: 0; padding: 8px; background: #f4f4f4; white-space: pre-wrap; word-break: break-all"><%= @message.backtrace %></pre>
+<% end %>

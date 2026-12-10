@@ -1,6 +1,4 @@
 Rails.application.routes.draw do
-  get "notifications/edit"
-  get "notifications/update"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -14,13 +12,13 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root "page#index"
 
+  # Public Markdown version of the API docs, for coding assistants (before docs/api, which would match it too)
+  get "docs/api.md", to: "page#api_docs_markdown", as: :api_docs_markdown, format: false, defaults: { format: "md" }
   get "docs/api", to: "page#api_docs", as: :api_docs
   get "confirm_logout", to: "page#confirm_logout", as: :confirm_logout
 
-  devise_for :users, controllers: {
-    registrations: "users/registrations",
-    sessions: "users/sessions"
-  }
+  resource :session, only: [ :new, :create, :destroy ]
+  resource :registration, only: [ :new, :create ]
 
   resources :apps do
     member do
@@ -33,21 +31,33 @@ Rails.application.routes.draw do
   resources :settings, only: [ :index ] do
     collection do
       patch "", to: "settings#update"
+      patch "password", to: "settings#update_password"
+      patch "defaults", to: "settings#update_defaults"
     end
   end
 
-  resources :users do
+  resources :users, except: [ :show ] do
+    member do
+      get "confirm_destroy"
+    end
+  end
+
+  resources :messages, only: [ :show, :index ] do
     collection do
-      get "me", to: "users#me"
-      patch "me", to: "users#update_me"
+      patch "mark_as_read"
+    end
+    member do
+      patch "mark_as_unread"
     end
   end
 
-  resources :messages, only: [ :show, :index ]
+  # Delivery log of the notifications
+  resources :notification_deliveries, only: [ :index ], path: "notifications/history"
 
-  resources :notifications, only: [ :edit, :update, :new, :create, :destroy ] do
+  resources :notifications, only: [ :index, :edit, :update, :new, :create, :destroy ] do
     member do
       get "confirm_delete"
+      post "send_test"
     end
   end
 

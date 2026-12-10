@@ -17,18 +17,18 @@
 class App < ApplicationRecord
   has_many :messages, dependent: :destroy
   has_many :app_notifications, dependent: :destroy
+  has_many :notifications, through: :app_notifications
 
   validates :name, presence: true, uniqueness: true, length: { minimum: 3, maximum: 50 }
 
-  accepts_nested_attributes_for :app_notifications, allow_destroy: true
-
   before_create :generate_api_key
 
-  after_create do
-    # Create default notifications for the app
-    Notification.all.each do |notification|
-      AppNotification.create(app: self, notification: notification)
-    end
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[ name last_used_at ]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    []
   end
 
   def generate_api_key
@@ -39,7 +39,8 @@ class App < ApplicationRecord
     name == "WhatIsWrong"
   end
 
+  # The app that collects this application's own errors, created if missing.
   def self.system_app
-    find_by(name: "WhatIsWrong")
+    find_or_create_by!(name: "WhatIsWrong")
   end
 end

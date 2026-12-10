@@ -1,0 +1,52 @@
+# WhatIsWrong with SQLite: a single container, the database is a file in the "storage" volume.
+# Good for small installations; for many applications sending messages, prefer PostgreSQL.
+# Required: copy .env.example to .env next to this file and set SECRET_KEY_BASE.
+# Optional settings (port, public address...) go in the same file.
+# Start: docker compose -f docker-compose.sqlite.app.yml up -d
+# Backup: copy the "storage" volume while the app is stopped (see README).
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  web:
+    image: zanotn/whatiswrong:${WHATISWRONG_VERSION:-latest}
+    environment:
+      APP_HOST: ${APP_HOST:-http://localhost:8085} # Public address of WhatIsWrong, used for the links in notifications
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set it in .env, generate it with: openssl rand -hex 64}"
+      DB_ADAPTER: sqlite3
+    ports:
+      - "${APP_PORT:-8085}:3000"
+    volumes:
+      - storage:/rails/storage
+    # Auto update: uncomment together with the watchtower service below
+    # labels:
+    #   - com.centurylinklabs.watchtower.enable=true
+    restart: unless-stopped
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+  # Auto update (optional): uncomment this service and the "labels" above.
+  # Every night at 23:00 it updates only the containers with the watchtower label
+  # (keep WHATISWRONG_VERSION unset, so the image follows "latest").
+  # watchtower:
+  #   image: nickfedor/watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   environment:
+  #     WATCHTOWER_CLEANUP: "true"
+  #     WATCHTOWER_SCHEDULE: "0 0 23 * * *"
+  #     WATCHTOWER_LABEL_ENABLE: "true"
+  #     TZ: ${TZ:-UTC}
+  #   labels:
+  #     - com.centurylinklabs.watchtower.enable=true
+  #   restart: unless-stopped
+  #   logging: *logging
+
+volumes:
+  storage:

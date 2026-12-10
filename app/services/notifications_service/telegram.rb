@@ -2,7 +2,7 @@ require "cgi"
 
 module NotificationsService
   class Telegram < Base
-    def self.send_message(notification, message)
+    def self.send_message(notification, message, repeat_count: 0)
       if notification.bot_token.blank? || notification.chat_id.blank?
         raise ArgumentError, "Invalid Telegram notification configuration"
       end
@@ -25,6 +25,9 @@ module NotificationsService
 
       message_text << " <b>#{CGI.escapeHTML(message.app.name.to_s)}</b>\n"
       message_text << CGI.escapeHTML(message.message.to_s)
+      if (repeated = repeated_text(repeat_count))
+        message_text << "\n🔁 <i>#{CGI.escapeHTML(repeated)}</i>"
+      end
 
       params = {
         chat_id: notification.chat_id,

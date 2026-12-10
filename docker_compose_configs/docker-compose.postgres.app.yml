@@ -1,19 +1,52 @@
+# WhatIsWrong only, using an existing PostgreSQL server.
+# Required: copy .env.example to .env next to this file and set SECRET_KEY_BASE.
+# Optional settings (port, public address, database...) go in the same file.
+# Start: docker compose -f docker-compose.postgres.app.yml up -d
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   web:
-    image: zanotn/whatiswrong:latest
-    ports:
-      - "8085:3000"
+    image: zanotn/whatiswrong:${WHATISWRONG_VERSION:-latest}
     environment:
+      APP_HOST: ${APP_HOST:-http://localhost:8085} # Public address of WhatIsWrong, used for the links in notifications
+      SECRET_KEY_BASE: "${SECRET_KEY_BASE:?set it in .env, generate it with: openssl rand -hex 64}"
       DB_ADAPTER: postgresql
-      DB_HOST: 192.168.1.1
-      DB_PORT: 5432
-      DB_NAME: whatiswrong_production
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
-    volumes:
-      - secrets:/rails/secrets
+      DB_HOST: ${DB_HOST:-host.docker.internal} # host.docker.internal = the machine running Docker
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-whatiswrong_production}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:-postgres}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "${APP_PORT:-8085}:3000"
+    # Auto update: uncomment together with the watchtower service below
+    # labels:
+    #   - com.centurylinklabs.watchtower.enable=true
     restart: unless-stopped
-    network_mode: "host"
+    stop_grace_period: 30s
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
 
-volumes:
-  secrets:
+  # Auto update (optional): uncomment this service and the "labels" above.
+  # Every night at 23:00 it updates only the containers with the watchtower label
+  # (keep WHATISWRONG_VERSION unset, so the image follows "latest").
+  # watchtower:
+  #   image: nickfedor/watchtower
+  #   volumes:
+  #     - /var/run/docker.sock:/var/run/docker.sock
+  #   environment:
+  #     WATCHTOWER_CLEANUP: "true"
+  #     WATCHTOWER_SCHEDULE: "0 0 23 * * *"
+  #     WATCHTOWER_LABEL_ENABLE: "true"
+  #     TZ: ${TZ:-UTC}
+  #   labels:
+  #     - com.centurylinklabs.watchtower.enable=true
+  #   restart: unless-stopped
+  #   logging: *logging
