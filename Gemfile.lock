@@ -122,8 +122,6 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.2)
       tzinfo
-    faker (3.8.0)
-      i18n (>= 1.8.11, < 2)
     faraday (2.15.1)
       faraday-net_http (>= 2.0, < 3.6)
       json
@@ -138,7 +136,6 @@ GEM
     highline (3.0.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.2.2)
     importmap-rails (2.2.3)
       actionpack (>= 6.0.0)
       activesupport (>= 6.0.0)
@@ -493,9 +490,7 @@ DEPENDENCIES
   bundler-audit
   capybara
   debug
-  faker
   faraday
-  image_processing (~> 2.2)
   importmap-rails
   jbuilder
   kamal

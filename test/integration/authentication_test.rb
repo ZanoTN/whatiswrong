@@ -40,6 +40,12 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     assert_not_equal 302, response.status
   end
 
+  test "the return URL after login is always a local path" do
+    get root_path
+    assert_redirected_to new_session_path
+    assert_equal root_path, session[:return_to_after_authenticating]
+  end
+
   test "registration is closed when a user exists" do
     get new_registration_path
     assert_redirected_to root_path
@@ -70,5 +76,15 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     patch password_settings_path, params: { user: { current_password: "password123", password: "newpassword1", password_confirmation: "newpassword1" } }
     assert_redirected_to settings_path
     assert @user.reload.authenticate("newpassword1")
+  end
+
+  test "changing the password revokes other sessions" do
+    sign_in_as @user
+    other_session = @user.sessions.create!(user_agent: "Other browser", ip_address: "127.0.0.2")
+
+    patch password_settings_path, params: { user: { current_password: "password123", password: "newpassword1", password_confirmation: "newpassword1" } }
+
+    assert_redirected_to settings_path
+    assert_nil Session.find_by(id: other_session.id)
   end
 end

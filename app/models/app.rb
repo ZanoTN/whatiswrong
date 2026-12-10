@@ -15,6 +15,8 @@
 #  index_apps_on_name     (name) UNIQUE
 #
 class App < ApplicationRecord
+  SYSTEM_APP_NAME = "WhatIsWrong"
+
   has_many :messages, dependent: :destroy
   has_many :app_notifications, dependent: :destroy
 
@@ -44,11 +46,11 @@ class App < ApplicationRecord
   end
 
   def system_app?
-    name == "WhatIsWrong"
+    name == SYSTEM_APP_NAME
   end
 
   # The app that collects this application's own errors, created if missing.
   def self.system_app
-    find_or_create_by!(name: "WhatIsWrong")
+    find_or_create_by!(name: SYSTEM_APP_NAME)
   end
 end

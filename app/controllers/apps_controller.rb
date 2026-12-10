@@ -1,8 +1,10 @@
 class AppsController < ApplicationController
   before_action :set_app, only: [ :edit, :update, :destroy, :regenerate_api_key, :confirm_regenerate_api_key, :confirm_destroy ]
+  before_action :protect_system_app, only: [ :update, :destroy, :regenerate_api_key, :confirm_regenerate_api_key, :confirm_destroy ]
 
   def index
-    @search = App.ransack(params.fetch(:q, {}).permit(:name_i_cont, :s))
+    q = params[:q]
+    @search = App.ransack(q.respond_to?(:permit) ? q.permit(:name_i_cont, :s) : {})
     @search.sorts = "name asc" if @search.sorts.empty?
     @apps = @search.result.page(params[:page]).per(20)
 
@@ -68,6 +70,12 @@ class AppsController < ApplicationController
     @app = App.find_by(id: params[:id])
     if @app.nil?
       redirect_to apps_path, alert: t("custom.app.message.app_not_found")
+    end
+  end
+
+  def protect_system_app
+    if @app&.system_app?
+      redirect_to apps_path, alert: t("custom.app.message.system_app_protected")
     end
   end
 end

@@ -122,6 +122,7 @@ en:
       no_notification_service: "No notification service configured"
       message:
         app_not_found: "Application not found."
+        system_app_protected: "The system application cannot be modified or deleted."
         api_key_regenerated: "API key regenerated successfully."
         api_key_not_regenerated: "API key regeneration failed."
         app_deleted: "Application deleted successfully."

@@ -64,10 +64,19 @@ class PageControllerTest < ActionDispatch::IntegrationTest
     assert_not_includes response.body, "translation missing"
   end
 
-  test "api docs examples use the given key" do
+  test "api docs examples use the app key looked up from its id" do
+    app = App.create!(name: "Docs app")
+
+    get api_docs_path(app_id: app.id)
+    assert_response :success
+    assert_includes response.body, app.api_key
+    assert_not_includes response.body, "YOUR_API_KEY"
+  end
+
+  test "api docs ignore a key passed in the URL" do
     get api_docs_path(key: "abc123")
     assert_response :success
-    assert_includes response.body, "abc123"
-    assert_not_includes response.body, "YOUR_API_KEY"
+    assert_includes response.body, "YOUR_API_KEY"
+    assert_not_includes response.body, "abc123"
   end
 end

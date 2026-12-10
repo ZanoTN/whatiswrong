@@ -7,11 +7,16 @@ services:
       - "8085:3000"
     environment:
       DB_ADAPTER: postgresql
-      DB_HOST: db
+      DB_HOST: ${DB_HOST:-db}
       DB_PORT: 5432
       DB_NAME: whatiswrong_production
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_HOSTS: ${APP_HOSTS:-}
+      # Set to true only when the app is served over HTTPS (TLS reverse proxy)
+      FORCE_SSL: ${FORCE_SSL:-false}
     volumes:
       - secrets:/rails/secrets
     labels:
@@ -19,28 +24,28 @@ services:
     restart: unless-stopped
 
   db:
-    image: postgres
+    image: postgres:18
     container_name: whatiswrong_db
     volumes:
       - postgres_data:/var/lib/postgresql
-    labels:
-      - "com.centurylinklabs.watchtower.enable=true"
     environment:
       POSTGRES_DB: whatiswrong_production
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     restart: unless-stopped
 
-  # Watchtower service to auto-update the app container when a new image is available
+  # Watchtower updates labeled images on a schedule. It needs the Docker socket:
+  # restrict access to this container on the host.
   watchtower:
-    image: nickfedor/watchtower
+    image: nickfedor/watchtower:latest
     container_name: watchtower
     restart: unless-stopped
     volumes:
-      - "/var/run/docker.sock:/var/run/docker.sock"
-      - WATCHTOWER_CLEANUP=true
-      - WATCHTOWER_SCHEDULE=0 0 23 * * *
-      - WATCHTOWER_LABEL_ENABLE=true
+      - /var/run/docker.sock:/var/run/docker.sock
+    environment:
+      WATCHTOWER_CLEANUP: "true"
+      WATCHTOWER_SCHEDULE: "0 0 23 * * *"
+      WATCHTOWER_LABEL_ENABLE: "true"
     labels:
       - "com.centurylinklabs.watchtower.enable=true"
 

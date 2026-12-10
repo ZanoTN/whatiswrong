@@ -13,6 +13,19 @@ if Setting.count.zero?
   Setting.generate_default
 end
 
+# Provision the first admin out of band so a fresh deployment cannot be claimed by its first visitor.
+if User.count.zero?
+  admin_username = ENV["ADMIN_USERNAME"].to_s.strip
+  admin_password = ENV["ADMIN_PASSWORD"].to_s
+
+  if admin_username.present? && admin_password.present?
+    puts "Creating admin user..."
+    User.create!(username: admin_username, password: admin_password, password_confirmation: admin_password)
+  elsif Rails.env.production? && ENV["ALLOW_FIRST_USER_REGISTRATION"] != "true"
+    raise "No admin user: set ADMIN_USERNAME and ADMIN_PASSWORD, or ALLOW_FIRST_USER_REGISTRATION=true."
+  end
+end
+
 # Creates the system app if missing
 App.system_app
 

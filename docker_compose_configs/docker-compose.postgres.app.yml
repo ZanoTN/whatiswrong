@@ -1,19 +1,23 @@
 services:
   web:
     image: zanotn/whatiswrong:latest
-    ports:
-      - "8085:3000"
+    # The container uses the host network, so the app is reachable directly on port 3000.
+    network_mode: "host"
     environment:
       DB_ADAPTER: postgresql
-      DB_HOST: 192.168.1.1
+      DB_HOST: ${DB_HOST:?Set DB_HOST in .env}
       DB_PORT: 5432
       DB_NAME: whatiswrong_production
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_HOSTS: ${APP_HOSTS:-}
+      # Set to true only when the app is served over HTTPS (TLS reverse proxy)
+      FORCE_SSL: ${FORCE_SSL:-false}
     volumes:
       - secrets:/rails/secrets
     restart: unless-stopped
-    network_mode: "host"
 
 volumes:
   secrets:

@@ -46,7 +46,7 @@
                aria-label="<%= App.human_attribute_name(:api_key) %>" data-clipboard-target="source">
         <button type="button" class="btn" data-clipboard-target="button" data-action="clipboard#copy"><%= t("general.copy") %></button>
       </div>
-      <p class="help"><%= link_to t("custom.app.how_to_use_api_key"), api_docs_path(key: @app.api_key), target: "_blank" %></p>
+      <p class="help"><%= link_to t("custom.app.how_to_use_api_key"), api_docs_path(app_id: @app.id), target: "_blank" %></p>
     </div>
   </div>
 </section>

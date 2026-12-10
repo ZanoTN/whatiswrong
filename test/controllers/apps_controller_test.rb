@@ -21,6 +21,11 @@ class AppsControllerTest < ActionDispatch::IntegrationTest
     assert_includes response.body, 'href="/messages?q%%5Bapp_id_eq%%5D=%d&amp;q%%5Breaded_at_null%%5D=1">1</a>' % app.id
   end
 
+  test "index ignores a malformed q parameter" do
+    get apps_path(q: "not-a-hash")
+    assert_response :success
+  end
+
   test "edit links in the list leave the turbo frame" do
     app = App.create!(name: "Editable")
     get apps_path
@@ -50,5 +55,23 @@ class AppsControllerTest < ActionDispatch::IntegrationTest
   test "should get new" do
     get new_app_path
     assert_response :success
+  end
+
+  test "the system app cannot be modified, deleted or have its key regenerated" do
+    system_app = App.system_app
+    original_key = system_app.api_key
+
+    patch app_path(system_app), params: { app: { name: "Renamed" } }
+    assert_redirected_to apps_path
+    assert_equal App::SYSTEM_APP_NAME, system_app.reload.name
+
+    assert_no_difference -> { App.count } do
+      delete app_path(system_app)
+    end
+    assert_redirected_to apps_path
+
+    put regenerate_api_key_app_path(system_app)
+    assert_redirected_to apps_path
+    assert_equal original_key, system_app.reload.api_key
   end
 end

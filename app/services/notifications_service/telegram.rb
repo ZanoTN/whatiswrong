@@ -3,7 +3,7 @@ require "cgi"
 module NotificationsService
   class Telegram < Base
     def self.send_message(notification, message)
-      if notification.bot_token.blank? || notification.chat_id.blank?
+      if notification.chat_id.blank? || !Notification.telegram_bot_token?(notification.bot_token)
         raise ArgumentError, "Invalid Telegram notification configuration"
       end
 

@@ -3,7 +3,7 @@ require "cgi"
 module NotificationsService
   class Discord < Base
     def self.send_message(notification, message)
-      if notification.webhook_url.blank?
+      unless Notification.discord_webhook_url?(notification.webhook_url)
         raise ArgumentError, "Invalid Discord notification configuration"
       end
 

@@ -2,7 +2,7 @@ require "test_helper"
 
 class AppNotificationTest < ActiveSupport::TestCase
   setup do
-    @notification = Notification.create!(name: "Telegram test", service: "telegram", chat_id: "1", bot_token: "token")
+    @notification = Notification.create!(name: "Telegram test", service: "telegram", chat_id: "1", bot_token: "123456:AAFakeToken0123456789abcdef")
     @app_notification = AppNotification.find_by!(app: App.system_app, notification: @notification)
     @app_notification.update!(level_info: false, level_warning: false, level_error: false)
   end

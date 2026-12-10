@@ -23,6 +23,9 @@ module Whatiswrong
     #
     config.time_zone = "UTC"
 
+    # No model uses Active Storage; keep its upload routes off the attack surface.
+    config.active_storage.draw_routes = false
+
     config.i18n.default_locale = :en
     config.i18n.available_locales = [ :en, :it ]
     config.i18n.load_path += Dir[Rails.root.join("config", "locales", "**", "*.{rb,yml}")]

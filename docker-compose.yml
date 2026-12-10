@@ -10,11 +10,18 @@ services:
     environment:
       # Database connection
       DB_ADAPTER: postgresql
-      DB_HOST: db
+      DB_HOST: ${DB_HOST:-db}
       DB_PORT: 5432
       DB_NAME: whatiswrong_production
-      DB_USERNAME: postgres
-      DB_PASSWORD: postgres
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      # First admin (only used when the database has no users)
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # Public hostnames allowed by Host header authorization (comma-separated, empty = any)
+      APP_HOSTS: ${APP_HOSTS:-}
+      # Set to true only when the app is served over HTTPS (TLS reverse proxy)
+      FORCE_SSL: ${FORCE_SSL:-false}
 
     volumes:
       - secrets:/rails/secrets
@@ -27,8 +34,8 @@ services:
       - postgres_data:/var/lib/postgresql
     environment:
       POSTGRES_DB: whatiswrong_production
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     restart: unless-stopped
 
 volumes:

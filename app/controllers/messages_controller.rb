@@ -27,8 +27,12 @@ class MessagesController < ApplicationController
 
   def mark_as_unread
     message = Message.find_by(id: params[:id])
-    message&.update(readed_at: nil)
-    redirect_to messages_path, notice: t("custom.message.message.marked_as_unread")
+    if message
+      message.update(readed_at: nil)
+      redirect_to messages_path, notice: t("custom.message.message.marked_as_unread")
+    else
+      redirect_to messages_path, alert: t("custom.message.message.message_not_found")
+    end
   end
 
   # Marks as read every unread message matching the current filters
@@ -41,7 +45,10 @@ class MessagesController < ApplicationController
 
   # Ransack filters (q[...]); blank values are dropped
   def search_params
-    params.fetch(:q, {}).permit(*SEARCH_FIELDS).to_h.compact_blank
+    q = params[:q]
+    return {} unless q.respond_to?(:permit)
+
+    q.permit(*SEARCH_FIELDS).to_h.compact_blank
   end
 
   def message_search

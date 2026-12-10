@@ -1,4 +1,6 @@
 # Only the first user can register: once a user exists, registration is closed.
+# In production the first admin is provisioned by db/seeds.rb from ADMIN_USERNAME/ADMIN_PASSWORD;
+# self-registration must then be explicitly enabled with ALLOW_FIRST_USER_REGISTRATION=true.
 class RegistrationsController < ApplicationController
   allow_unauthenticated_access
   before_action :redirect_if_user_exists
@@ -8,9 +10,17 @@ class RegistrationsController < ApplicationController
   end
 
   def create
-    @user = User.new(params.require(:user).permit(:username, :password, :password_confirmation))
+    registered = false
 
-    if @user.save
+    # The singleton Setting row is used as a lock to serialize concurrent registrations.
+    Setting.current.with_lock do
+      if registration_allowed?
+        @user = User.new(user_params)
+        registered = @user.save
+      end
+    end
+
+    if registered
       start_new_session_for @user
       redirect_to root_path
     else
@@ -19,7 +29,15 @@ class RegistrationsController < ApplicationController
   end
 
   private
+    def user_params
+      params.require(:user).permit(:username, :password, :password_confirmation)
+    end
+
+    def registration_allowed?
+      !User.exists? && (!Rails.env.production? || ENV["ALLOW_FIRST_USER_REGISTRATION"] == "true")
+    end
+
     def redirect_if_user_exists
-      redirect_to root_path, alert: t("custom.auth.registration_disabled") if User.exists?
+      redirect_to root_path, alert: t("custom.auth.registration_disabled") unless registration_allowed?
     end
 end

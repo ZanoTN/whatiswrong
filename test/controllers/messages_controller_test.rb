@@ -56,6 +56,11 @@ class MessagesControllerTest < ActionDispatch::IntegrationTest
     assert_operator response.body.index("zzz last"), :<, response.body.index("aaa first")
   end
 
+  test "index ignores a malformed q parameter" do
+    get messages_path(q: "not-a-hash")
+    assert_response :success
+  end
+
   test "index keeps the filter values in the form" do
     get messages_path(q: { level_eq: "error", readed_at_null: "1", app_id_eq: App.system_app.id,
                            occurred_at_gteq: "2026-03-09", occurred_at_lteq_end_of_day: "2026-03-10",

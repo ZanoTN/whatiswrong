@@ -185,6 +185,7 @@ textarea.input { height: auto; padding: 6px 8px; }
 .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
 .help { color: var(--muted); font-size: .9em; }
 .search { position: relative; flex: 1 1 220px; }
+.search.compact { flex-grow: 0; flex-basis: 280px; }
 .search .icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .search .input { padding-left: 28px; }
 .labeled { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
@@ -264,5 +265,6 @@ a.badge:hover { text-decoration: none; filter: brightness(.95); }
 .text-success { color: var(--color-success); }
 .small { font-size: .9em; }
 .stack { display: grid; gap: var(--space); }
+.section-heading { margin-top: 8px; }
 .break { overflow-wrap: anywhere; }
 @media (max-width: 767px) { .hide-mobile { display: none; } }

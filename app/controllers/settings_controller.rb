@@ -31,6 +31,8 @@ class SettingsController < ApplicationController
     end
 
     if @user.update(password_params)
+      # Invalidate every other session so a stolen cookie stops working after a password change.
+      @user.sessions.where.not(id: Current.session.id).destroy_all
       redirect_to settings_path, notice: t("custom.setting.message.password_updated")
     else
       render :index, status: :unprocessable_entity

@@ -9,7 +9,7 @@
   <%# Search: applied while typing; only the list below is reloaded %>
   <%= search_form_for @search, html: { class: "card-toolbar",
                      data: { controller: "auto-submit", turbo_frame: "apps_list", turbo_action: "advance" } } do |f| %>
-    <div class="search" style="flex-grow: 0; flex-basis: 280px">
+    <div class="search compact">
       <%= icon(:search, size: 14) %>
       <%= f.search_field :name_i_cont, class: "input", placeholder: t("general.search"),
                            aria: { label: t("general.search") }, data: { action: "input->auto-submit#debounced" } %>

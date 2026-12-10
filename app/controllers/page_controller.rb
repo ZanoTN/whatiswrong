@@ -38,7 +38,8 @@ class PageController < ApplicationController
   end
 
   def api_docs
-    @key = params[:key]
+    # Look the key up server-side: it must never appear in a URL, browser history or logs.
+    @key = App.find_by(id: params[:app_id])&.api_key
     @app_url = request.base_url
   end
 

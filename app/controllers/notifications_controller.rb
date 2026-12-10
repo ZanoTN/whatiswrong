@@ -43,7 +43,7 @@ class NotificationsController < ApplicationController
   end
 
   def set_notification
-    @notification = Notification.find(params[:id])
+    @notification = Notification.find_by(id: params[:id])
     if @notification.nil?
       redirect_to settings_path, alert: t("custom.notification.message.notification_not_found")
     end

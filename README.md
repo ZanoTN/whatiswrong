@@ -41,13 +41,29 @@ How to install Docker:
 ### Running the application
 
 1. Open a terminal and navigate to the directory where the `docker-compose` file is located.
-2. Run the following command to start the application:
+2. Copy `env.example` to `.env` in that directory and set strong values for `POSTGRES_PASSWORD` and `ADMIN_PASSWORD`. On a new installation the first admin is created from `ADMIN_USERNAME`/`ADMIN_PASSWORD` on first boot; user registration is otherwise disabled in production.
+3. Start the application:
 
 ```bash
 docker-compose -f <your-chosen-docker-compose-file.yml> up -d
 ```
 
-3. The application will be accessible at `http://localhost:8085`.
+4. The application will be accessible at `http://localhost:8085` (or on port 3000 when using a host-network config).
+
+Optional settings in `.env`:
+
+- `APP_HOSTS`: comma-separated public hostnames allowed to reach the app (Host header protection). Empty allows any host.
+- `FORCE_SSL=true`: enable when the app is served over HTTPS through a TLS-terminating reverse proxy (secure cookies, HSTS, HTTPS redirect).
+
+### Upgrading an existing installation
+
+Installations created before `.env` support use the database user `postgres` with password `postgres`. The Postgres image sets the password only when the volume is first created, so either keep `POSTGRES_PASSWORD=postgres` in `.env`, or change it in the database first:
+
+```bash
+docker exec -it whatiswrong_db psql -U postgres -c "ALTER USER postgres PASSWORD 'new-password';"
+```
+
+`ADMIN_USERNAME`/`ADMIN_PASSWORD` are not needed when users already exist.
 
 ## 🤝 Contributing
 
